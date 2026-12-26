@@ -1,0 +1,25 @@
+id,title,description,skills
+1,Data Analyst,Build sales dashboards and track monthly revenue,SQL|Excel|Power BI|Python
+2,BI Developer,Model warehouse data and publish business dashboards,SQL|Power BI|DAX|ETL
+3,Reporting Intern,Clean survey data and prepare weekly reports,Excel|SQL|Tableau
+4,Data Scientist,Develop predictive models for customer churn,Python|pandas|scikit-learn|Statistics|SQL
+5,Machine Learning Engineer,Deploy prediction models as container services,Python|scikit-learn|Docker|FastAPI
+6,NLP Engineer,Classify documents and extract entities from text,Python|NLP|PyTorch|Transformers
+7,Computer Vision Engineer,Train object detection models for images,Python|PyTorch|OpenCV|Computer Vision
+8,Data Engineer,Build batch pipelines for a cloud warehouse,Python|SQL|Spark|ETL|AWS
+9,Python Developer,Build web APIs for inventory management,Python|Django|PostgreSQL|Git
+10,Backend Engineer,Deliver REST services and manage database queries,Node.js|TypeScript|PostgreSQL|Docker
+11,Frontend Developer,Create responsive accessible web interfaces,React|JavaScript|HTML|CSS
+12,Full Stack Developer,Build web applications with authentication,React|Node.js|MongoDB|TypeScript
+13,UI Designer,Prototype mobile screens and maintain design systems,Figma|Prototyping|UX Research
+14,UX Researcher,Interview users and test product usability,UX Research|Prototyping|Statistics
+15,Cloud Engineer,Manage cloud resources through infrastructure as code,AWS|Terraform|Linux|Docker
+16,DevOps Engineer,Automate deployments and monitor containers,Docker|Kubernetes|Linux|CI/CD|Git
+17,QA Automation Engineer,Develop regression tests for web services,Python|Selenium|Pytest|Git
+18,Mobile Developer,Build cross platform mobile apps,Flutter|Dart|Firebase
+19,Android Engineer,Implement native mobile features and tests,Kotlin|Java|Android|Git
+20,Java Developer,Build transaction processing services,Java|Spring Boot|SQL|Git
+21,.NET Developer,Maintain business applications and APIs,C#|.NET|SQL|Git
+22,Embedded Developer,Implement real time sensor software,C++|Linux|Git
+23,Analytics Engineer,Transform warehouse tables into reporting models,SQL|dbt|ETL|Git
+24,AI Research Intern,Evaluate neural networks on benchmark datasets,Python|PyTorch|Statistics|NumPy

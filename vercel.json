@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "bash run_tests.sh",
+  "outputDirectory": "public",
+  "functions": {"api/index.py": {"includeFiles": "backend/**", "excludeFiles": "{backend/tests/**,public/**,test_public.py}", "maxDuration": 60}},
+  "rewrites": [{"source": "/api/(.*)", "destination": "/api/index"}]
+}

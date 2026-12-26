@@ -1,0 +1,2581 @@
+{
+  "semantic_available": true,
+  "semantic_error": null,
+  "profiles": [
+    {
+      "id": "ai_student",
+      "label": "AI student"
+    },
+    {
+      "id": "data_analyst",
+      "label": "Data analyst"
+    },
+    {
+      "id": "ml_engineer",
+      "label": "Machine learning engineer"
+    },
+    {
+      "id": "frontend_dev",
+      "label": "Frontend developer"
+    },
+    {
+      "id": "backend_dev",
+      "label": "Backend developer"
+    },
+    {
+      "id": "senior_swe",
+      "label": "Experienced software engineer"
+    },
+    {
+      "id": "fresh_graduate",
+      "label": "Fresh graduate"
+    },
+    {
+      "id": "career_changer",
+      "label": "Career changer (accounting to data)"
+    }
+  ],
+  "sample": {
+    "jobs": 24,
+    "methods": {
+      "keyword": {
+        "mean": {
+          "P@5": 0.65,
+          "P@10": 0.4375,
+          "R@5": 0.6395833333333334,
+          "R@10": 0.85625,
+          "MRR": 1.0,
+          "NDCG@10": 0.9137213792585055
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9951657693870326
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.6,
+            "R@10": 0.8,
+            "MRR": 1.0,
+            "NDCG@10": 0.9303686127392157
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9390933571896506
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.4,
+            "P@10": 0.3,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.959653957678033
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.5,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.9262629820160898
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.5,
+            "R@10": 0.6666666666666666,
+            "MRR": 1.0,
+            "NDCG@10": 0.7918268294169464
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.6,
+            "R@10": 0.8,
+            "MRR": 1.0,
+            "NDCG@10": 0.9220336248214808
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.75,
+            "R@10": 0.75,
+            "MRR": 1.0,
+            "NDCG@10": 0.8453659008195946
+          }
+        ],
+        "avg_ms": 0.5928000100539066,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "NLP Engineer",
+            "Machine Learning Engineer",
+            "Python Developer"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Engineer",
+            "Java Developer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Computer Vision Engineer",
+            "Data Scientist",
+            "DevOps Engineer",
+            "NLP Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "Mobile Developer",
+            "Java Developer",
+            ".NET Developer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Full Stack Developer",
+            "Machine Learning Engineer",
+            "QA Automation Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Machine Learning Engineer",
+            "Data Engineer"
+          ],
+          "fresh_graduate": [
+            "QA Automation Engineer",
+            "Android Engineer",
+            "Java Developer",
+            "Reporting Intern",
+            "Analytics Engineer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "BI Developer",
+            "Python Developer",
+            "Reporting Intern",
+            "Data Scientist"
+          ]
+        }
+      },
+      "tfidf": {
+        "mean": {
+          "P@5": 0.6499999999999999,
+          "P@10": 0.46249999999999997,
+          "R@5": 0.6604166666666667,
+          "R@10": 0.9083333333333333,
+          "MRR": 1.0,
+          "NDCG@10": 0.9304512842532211
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9898167958639718
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.6,
+            "R@10": 0.6,
+            "MRR": 1.0,
+            "NDCG@10": 0.8866167491742403
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9403785074948647
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.5,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.970283950568422
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.5,
+            "R@10": 0.6666666666666666,
+            "MRR": 1.0,
+            "NDCG@10": 0.7918268294169464
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.6,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9676289567469445
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.75,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.8970584847603799
+          }
+        ],
+        "avg_ms": 0.8471000037388876,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "NLP Engineer",
+            "Machine Learning Engineer",
+            "BI Developer"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Python Developer",
+            "Data Engineer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Computer Vision Engineer",
+            "Data Scientist",
+            "DevOps Engineer",
+            "AI Research Intern"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "QA Automation Engineer",
+            "Android Engineer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Full Stack Developer",
+            "QA Automation Engineer",
+            "Machine Learning Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Machine Learning Engineer",
+            "Data Engineer"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Reporting Intern",
+            "Analytics Engineer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "BI Developer",
+            "Python Developer",
+            "Reporting Intern",
+            "Data Engineer"
+          ]
+        }
+      },
+      "skills_only": {
+        "mean": {
+          "P@5": 0.6749999999999999,
+          "P@10": 0.425,
+          "R@5": 0.6854166666666666,
+          "R@10": 0.8395833333333333,
+          "MRR": 1.0,
+          "NDCG@10": 0.9208512406131899
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9759299837280924
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.6,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9822492109565503
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.6666666666666666,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9746187449178373
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.5,
+            "R@10": 0.5,
+            "MRR": 1.0,
+            "NDCG@10": 0.810697463206958
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.5,
+            "R@10": 0.6666666666666666,
+            "MRR": 1.0,
+            "NDCG@10": 0.7666184347432928
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.4,
+            "R@5": 0.8,
+            "R@10": 0.8,
+            "MRR": 1.0,
+            "NDCG@10": 0.9306514554231109
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.75,
+            "R@10": 0.75,
+            "MRR": 1.0,
+            "NDCG@10": 0.9260446319296772
+          }
+        ],
+        "avg_ms": 1.274837486562319,
+        "top5_titles": {
+          "ai_student": [
+            "NLP Engineer",
+            "Computer Vision Engineer",
+            "AI Research Intern",
+            "Data Analyst",
+            "Machine Learning Engineer"
+          ],
+          "data_analyst": [
+            "Reporting Intern",
+            "Data Analyst",
+            "BI Developer",
+            "Java Developer",
+            ".NET Developer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Data Scientist",
+            "Data Analyst",
+            "NLP Engineer",
+            "Computer Vision Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "Backend Engineer",
+            "Data Analyst"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Machine Learning Engineer",
+            "Full Stack Developer",
+            "Data Analyst"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Data Engineer",
+            "Reporting Intern"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Data Analyst",
+            "Python Developer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Scientist",
+            "Data Engineer"
+          ]
+        }
+      },
+      "hybrid_all": {
+        "mean": {
+          "P@5": 0.725,
+          "P@10": 0.45,
+          "R@5": 0.7270833333333333,
+          "R@10": 0.8916666666666667,
+          "MRR": 1.0,
+          "NDCG@10": 0.9402575403028095
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9934530156511427
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.6,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9797710324634227
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9937954541744394
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.5,
+            "R@10": 0.5,
+            "MRR": 1.0,
+            "NDCG@10": 0.8212545589832342
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.5,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.8253975898566641
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.4,
+            "R@5": 0.8,
+            "R@10": 0.8,
+            "MRR": 1.0,
+            "NDCG@10": 0.9306514554231109
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.75,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9777372158704626
+          }
+        ],
+        "avg_ms": 1.3219625034253113,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "NLP Engineer",
+            "Machine Learning Engineer",
+            "Python Developer"
+          ],
+          "data_analyst": [
+            "Reporting Intern",
+            "Data Analyst",
+            "BI Developer",
+            ".NET Developer",
+            "Java Developer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Data Scientist",
+            "Computer Vision Engineer",
+            "AI Research Intern",
+            "NLP Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "Backend Engineer",
+            "QA Automation Engineer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Full Stack Developer",
+            "Machine Learning Engineer",
+            "QA Automation Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Data Engineer",
+            "Reporting Intern"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Analytics Engineer",
+            "Python Developer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Engineer",
+            "Data Scientist"
+          ]
+        }
+      },
+      "hybrid": {
+        "mean": {
+          "P@5": 0.725,
+          "P@10": 0.45,
+          "R@5": 0.7270833333333333,
+          "R@10": 0.8916666666666667,
+          "MRR": 1.0,
+          "NDCG@10": 0.9402575403028095
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9934530156511427
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.6,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9797710324634227
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9937954541744394
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.5,
+            "R@10": 0.5,
+            "MRR": 1.0,
+            "NDCG@10": 0.8212545589832342
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.5,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.8253975898566641
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.4,
+            "R@5": 0.8,
+            "R@10": 0.8,
+            "MRR": 1.0,
+            "NDCG@10": 0.9306514554231109
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.75,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9777372158704626
+          }
+        ],
+        "avg_ms": 1.2631375066121109,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "NLP Engineer",
+            "Machine Learning Engineer",
+            "Python Developer"
+          ],
+          "data_analyst": [
+            "Reporting Intern",
+            "Data Analyst",
+            "BI Developer",
+            ".NET Developer",
+            "Java Developer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Data Scientist",
+            "Computer Vision Engineer",
+            "AI Research Intern",
+            "NLP Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "Backend Engineer",
+            "QA Automation Engineer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Full Stack Developer",
+            "Machine Learning Engineer",
+            "QA Automation Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Data Engineer",
+            "Reporting Intern"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Analytics Engineer",
+            "Python Developer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Engineer",
+            "Data Scientist"
+          ]
+        }
+      },
+      "semantic_all": {
+        "mean": {
+          "P@5": 0.775,
+          "P@10": 0.4875,
+          "R@5": 0.7729166666666667,
+          "R@10": 0.9583333333333334,
+          "MRR": 1.0,
+          "NDCG@10": 0.9645700962501995
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9951657693870326
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.8,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9957497550779632
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9937954541744394
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.5,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.9027597988022598
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.6666666666666666,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.8538690338883964
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.8,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9880087680761932
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.75,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9872121905953124
+          }
+        ],
+        "avg_ms": 29.17681250255555,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "NLP Engineer",
+            "Computer Vision Engineer",
+            "Machine Learning Engineer",
+            "Python Developer"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Analytics Engineer",
+            "Data Engineer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Data Scientist",
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "Data Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "Backend Engineer",
+            "Mobile Developer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Machine Learning Engineer",
+            "Full Stack Developer",
+            "QA Automation Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Data Engineer",
+            "Backend Engineer"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Data Analyst",
+            "Python Developer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Scientist",
+            "Data Engineer"
+          ]
+        }
+      },
+      "semantic": {
+        "mean": {
+          "P@5": 0.775,
+          "P@10": 0.4875,
+          "R@5": 0.7729166666666667,
+          "R@10": 0.9583333333333334,
+          "MRR": 1.0,
+          "NDCG@10": 0.9645700962501995
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9951657693870326
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.8,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9957497550779632
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 1.0,
+            "P@10": 0.6,
+            "R@5": 0.8333333333333334,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9937954541744394
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 1.0,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.5,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.9027597988022598
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.6666666666666666,
+            "R@10": 0.8333333333333334,
+            "MRR": 1.0,
+            "NDCG@10": 0.8538690338883964
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.8,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9880087680761932
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.75,
+            "R@10": 1.0,
+            "MRR": 1.0,
+            "NDCG@10": 0.9872121905953124
+          }
+        ],
+        "avg_ms": 21.946324995951727,
+        "top5_titles": {
+          "ai_student": [
+            "AI Research Intern",
+            "NLP Engineer",
+            "Computer Vision Engineer",
+            "Machine Learning Engineer",
+            "Python Developer"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Analytics Engineer",
+            "Data Engineer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Data Scientist",
+            "AI Research Intern",
+            "Computer Vision Engineer",
+            "Data Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Full Stack Developer",
+            "UI Designer",
+            "Backend Engineer",
+            "Mobile Developer"
+          ],
+          "backend_dev": [
+            "Backend Engineer",
+            "Python Developer",
+            "Machine Learning Engineer",
+            "Full Stack Developer",
+            "QA Automation Engineer"
+          ],
+          "senior_swe": [
+            "Java Developer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Data Engineer",
+            "Backend Engineer"
+          ],
+          "fresh_graduate": [
+            "Android Engineer",
+            "QA Automation Engineer",
+            "Java Developer",
+            "Data Analyst",
+            "Python Developer"
+          ],
+          "career_changer": [
+            "Data Analyst",
+            "Reporting Intern",
+            "BI Developer",
+            "Data Scientist",
+            "Data Engineer"
+          ]
+        }
+      }
+    },
+    "note": "Only 24 jobs, fewer than the shortlist size (200), so the shortlist has no effect here."
+  },
+  "real": {
+    "jobs": 8020,
+    "source": [
+      "linkedin-job-postings (Hugging Face: xanderios/linkedin-job-postings, MIT)"
+    ],
+    "relevant_jobs_per_profile": {
+      "ai_student": 221,
+      "data_analyst": 676,
+      "ml_engineer": 353,
+      "frontend_dev": 887,
+      "backend_dev": 969,
+      "senior_swe": 1117,
+      "fresh_graduate": 966,
+      "career_changer": 1539
+    },
+    "methods": {
+      "keyword": {
+        "mean": {
+          "P@5": 0.75,
+          "P@10": 0.6625,
+          "R@5": 0.004765508008789714,
+          "R@10": 0.008780645876957796,
+          "MRR": 1.0,
+          "NDCG@10": 0.527563114645229
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.2,
+            "P@10": 0.3,
+            "R@5": 0.004524886877828055,
+            "R@10": 0.013574660633484163,
+            "MRR": 1.0,
+            "NDCG@10": 0.2676901476434593
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.005917159763313609,
+            "R@10": 0.008875739644970414,
+            "MRR": 1.0,
+            "NDCG@10": 0.5177528769591057
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.4,
+            "P@10": 0.3,
+            "R@5": 0.0056657223796034,
+            "R@10": 0.0084985835694051,
+            "MRR": 1.0,
+            "NDCG@10": 0.3283786245852936
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 1.0,
+            "P@10": 0.9,
+            "R@5": 0.005636978579481398,
+            "R@10": 0.010146561443066516,
+            "MRR": 1.0,
+            "NDCG@10": 0.6364542942192046
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.0041279669762641896,
+            "R@10": 0.006191950464396285,
+            "MRR": 1.0,
+            "NDCG@10": 0.545807408026022
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 1.0,
+            "P@10": 0.9,
+            "R@5": 0.004476275738585497,
+            "R@10": 0.008057296329453895,
+            "MRR": 1.0,
+            "NDCG@10": 0.7998230467886543
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 1.0,
+            "P@10": 1.0,
+            "R@5": 0.005175983436853002,
+            "R@10": 0.010351966873706004,
+            "MRR": 1.0,
+            "NDCG@10": 0.7619490156024054
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.8,
+            "P@10": 0.7,
+            "R@5": 0.002599090318388564,
+            "R@10": 0.004548408057179987,
+            "MRR": 1.0,
+            "NDCG@10": 0.36264950333768664
+          }
+        ],
+        "avg_ms": 6.553924984473269,
+        "top5_titles": {
+          "ai_student": [
+            "MLOps Generative AI Engineer",
+            "Financial Analyst Internship",
+            "Python Developer with Data Analysis",
+            "Python Developer (Data Analysis)",
+            "CPU Architect"
+          ],
+          "data_analyst": [
+            "Senior Data Analyst",
+            "Business Analyst",
+            "Senior Data Analyst (Onsite)",
+            "Power BI Developer",
+            "Sr. Tableau Developer"
+          ],
+          "ml_engineer": [
+            "Machine Learning Engineer",
+            "Support Engineer",
+            "Junior Support Engineer(Linux, Scripting and python)",
+            "Support Engineer",
+            "Machine Learning Engineer"
+          ],
+          "frontend_dev": [
+            "Frontend UI Developer",
+            "React JS Developer",
+            "React Java Developer (W2)",
+            "Frontend Developer",
+            "Lead UI Developer with Servicenow"
+          ],
+          "backend_dev": [
+            "Backend API Developer",
+            "DevOps Engineer",
+            "Java UI Developer ( Entry Level )",
+            "Backend Java Developer",
+            "Java Backend Developer"
+          ],
+          "senior_swe": [
+            "Software Engineer",
+            "Senior Java Software Engineer | Remote",
+            "14Years Need--Remote role -Java Developer with strong azure & coding test mandatory(Min 10+ year exp required)-contract",
+            "Remote role -Java Developer with strong azure & coding test mandatory(Min 10+ year exp required)-contract",
+            "Senior Java Developer"
+          ],
+          "fresh_graduate": [
+            "Java training",
+            "Mobile APP Developer (Entry Level)",
+            "Application Developer ( Entry Level )",
+            "Senior Quality Assurance Automation Engineer",
+            "QA Selenium Tester (Entry Level)"
+          ],
+          "career_changer": [
+            "Business Analyst",
+            "Procurement Analyst",
+            "Bookkeeper",
+            "Data Analyst",
+            "SAP Procurement Analyst with Power BI"
+          ]
+        }
+      },
+      "tfidf": {
+        "mean": {
+          "P@5": 0.8,
+          "P@10": 0.8250000000000001,
+          "R@5": 0.006809608251451448,
+          "R@10": 0.014002632234581373,
+          "MRR": 0.9375,
+          "NDCG@10": 0.655346808619001
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.8,
+            "P@10": 0.8,
+            "R@5": 0.01809954751131222,
+            "R@10": 0.03619909502262444,
+            "MRR": 1.0,
+            "NDCG@10": 0.6879509227782193
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.8,
+            "R@5": 0.004437869822485207,
+            "R@10": 0.011834319526627219,
+            "MRR": 1.0,
+            "NDCG@10": 0.752751893682108
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.8,
+            "P@10": 0.8,
+            "R@5": 0.0113314447592068,
+            "R@10": 0.0226628895184136,
+            "MRR": 1.0,
+            "NDCG@10": 0.535947565170589
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 1.0,
+            "P@10": 1.0,
+            "R@5": 0.005636978579481398,
+            "R@10": 0.011273957158962795,
+            "MRR": 1.0,
+            "NDCG@10": 0.8122282747268721
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 1.0,
+            "P@10": 0.9,
+            "R@5": 0.005159958720330237,
+            "R@10": 0.009287925696594427,
+            "MRR": 1.0,
+            "NDCG@10": 0.45608906741669025
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.6,
+            "P@10": 0.8,
+            "R@5": 0.0026857654431512983,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.8200685179888282
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 1.0,
+            "P@10": 1.0,
+            "R@5": 0.005175983436853002,
+            "R@10": 0.010351966873706004,
+            "MRR": 1.0,
+            "NDCG@10": 0.92663607790064
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.001949317738791423,
+            "R@10": 0.003248862897985705,
+            "MRR": 0.5,
+            "NDCG@10": 0.2511021492880612
+          }
+        ],
+        "avg_ms": 8.995199990749825,
+        "top5_titles": {
+          "ai_student": [
+            "MLOps Generative AI Engineer",
+            "Senior Data Scientist - Retail",
+            "Machine Learning Scientist I",
+            "AWS Solution Architect",
+            "Computer vision, deep learning engineer"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Data Analyst",
+            "Product Data Manager",
+            "Sales Support Specialist",
+            "Client Analytics Manager"
+          ],
+          "ml_engineer": [
+            "Data Scientists / AIML Engineer",
+            "Principal Machine Learning Engineer",
+            "Data Scientist- AD Tech",
+            "Machine Learning Engineer - $175k+",
+            "Python Developer"
+          ],
+          "frontend_dev": [
+            "React JS Developer",
+            "Frontend UI Developer",
+            "Frontend Developer",
+            "React Java Developer (W2)",
+            "Senior React Developer"
+          ],
+          "backend_dev": [
+            "Web Application Developer",
+            "Senior Software Engineer - Python/Backend",
+            "Python Developer",
+            "Python Developer",
+            "Full Stack Angular Developer (W2 Only)"
+          ],
+          "senior_swe": [
+            "Senior Java Software Engineer | Remote",
+            "Senior Java Developer",
+            "Urgent Need : Senior Java DB Developer role for TAMPA, FL location - Contract Role",
+            "Enterprise Architect",
+            "Kubernetes Admin"
+          ],
+          "fresh_graduate": [
+            "Android Architect",
+            "Android Developer",
+            "Java Software Engineer",
+            "Android Developer",
+            "Mobile Application Developer"
+          ],
+          "career_changer": [
+            "Billing Analyst",
+            "Senior Accountant, Financial Analysis and Reporting",
+            "Clinical Research Budget Analyst",
+            "Financial Reporting Accounting Analyst",
+            "SAP Procurement Analyst with Power BI"
+          ]
+        }
+      },
+      "skills_only": {
+        "mean": {
+          "P@5": 0.5,
+          "P@10": 0.3875,
+          "R@5": 0.0036400452649646624,
+          "R@10": 0.005040544797244999,
+          "MRR": 0.575,
+          "NDCG@10": 0.3062749489189226
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.2,
+            "P@10": 0.1,
+            "R@5": 0.004524886877828055,
+            "R@10": 0.004524886877828055,
+            "MRR": 0.2,
+            "NDCG@10": 0.085143117641621
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.2,
+            "P@10": 0.2,
+            "R@5": 0.0014792899408284023,
+            "R@10": 0.0029585798816568047,
+            "MRR": 0.2,
+            "NDCG@10": 0.049587968613524235
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.6,
+            "P@10": 0.3,
+            "R@5": 0.0084985835694051,
+            "R@10": 0.0084985835694051,
+            "MRR": 1.0,
+            "NDCG@10": 0.28006892696847074
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.4,
+            "P@10": 0.4,
+            "R@5": 0.002254791431792559,
+            "R@10": 0.004509582863585118,
+            "MRR": 0.5,
+            "NDCG@10": 0.3356728558671387
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.5,
+            "R@5": 0.0030959752321981426,
+            "R@10": 0.005159958720330237,
+            "MRR": 0.5,
+            "NDCG@10": 0.2575323137733477
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 1.0,
+            "P@10": 0.8,
+            "R@5": 0.004476275738585497,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.8154052732092604
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.004140786749482402,
+            "R@10": 0.006211180124223602,
+            "MRR": 1.0,
+            "NDCG@10": 0.5763233549126812
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.2,
+            "P@10": 0.2,
+            "R@5": 0.000649772579597141,
+            "R@10": 0.001299545159194282,
+            "MRR": 0.2,
+            "NDCG@10": 0.05046578036533668
+          }
+        ],
+        "avg_ms": 9.576400014339015,
+        "top5_titles": {
+          "ai_student": [
+            "Administrative Back Office Support Specialist",
+            "Solutions Engineer - Synthetic Biology: Early Stage Project, X",
+            "Postdoctoral Appointee - AMO Physics Group",
+            "Recruiting Coordinator (Hybrid)",
+            "Staff Machine Learning Engineer"
+          ],
+          "data_analyst": [
+            "Quality Engineer",
+            "Spring 2024 - Quality Engineering Intern",
+            "Finance Ops Analyst \u2013 National Retail (NC/PC)",
+            "Partner Business Development Manager, Windows 11 Pro",
+            "Business Analyst, Property"
+          ],
+          "ml_engineer": [
+            "Staff Machine Learning Engineer",
+            "Networking Administrator",
+            "Project: Developing SQL Scripts in EPIC",
+            "Quantitative Strategist",
+            "Big Data Engineer"
+          ],
+          "frontend_dev": [
+            "Websphere Portal",
+            "Sr Front End Web Developer",
+            "Frontend Developer",
+            "Bobbi Brown Beauty Advisor - Part Time",
+            "Clinique Beauty Advisor - Part Time"
+          ],
+          "backend_dev": [
+            "Networking Administrator",
+            "Senior Software Engineer, Oncology",
+            "Senior React Developer",
+            "Backend API Developer",
+            "Senior Software Product Engineer"
+          ],
+          "senior_swe": [
+            "Lead Software Engineer",
+            "Software Engineer",
+            "Sr. Java Developer [10+ Years]",
+            "Java Developer",
+            "Director, Software Engineering (APIs & Integration)"
+          ],
+          "fresh_graduate": [
+            "Senior Quality Assurance Automation Engineer",
+            "Data Scientist",
+            "Lead Python Developer",
+            "Data Validation / QA Engineer",
+            "Lab Test /Quality Assurance Engineer"
+          ],
+          "career_changer": [
+            "Legal Document Specialist",
+            "Quality Engineer",
+            "Bilingual Data Coordinator - JOR",
+            "Portfolio Administrator/Data Assistant",
+            "Business Analyst"
+          ]
+        }
+      },
+      "hybrid_all": {
+        "mean": {
+          "P@5": 0.5,
+          "P@10": 0.475,
+          "R@5": 0.0034558796517488825,
+          "R@10": 0.006472238846967742,
+          "MRR": 0.625,
+          "NDCG@10": 0.3631395514547742
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.2,
+            "P@10": 0.2,
+            "R@5": 0.004524886877828055,
+            "R@10": 0.00904977375565611,
+            "MRR": 0.25,
+            "NDCG@10": 0.17318663334822615
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.2,
+            "P@10": 0.3,
+            "R@5": 0.0014792899408284023,
+            "R@10": 0.004437869822485207,
+            "MRR": 0.5,
+            "NDCG@10": 0.1401733439277488
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.4,
+            "P@10": 0.3,
+            "R@5": 0.0056657223796034,
+            "R@10": 0.0084985835694051,
+            "MRR": 0.5,
+            "NDCG@10": 0.198688145568827
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.8,
+            "P@10": 0.7,
+            "R@5": 0.004509582863585118,
+            "R@10": 0.007891770011273957,
+            "MRR": 0.5,
+            "NDCG@10": 0.5453142139419231
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.0030959752321981426,
+            "R@10": 0.006191950464396285,
+            "MRR": 1.0,
+            "NDCG@10": 0.31822326521257344
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.8,
+            "P@10": 0.8,
+            "R@5": 0.0035810205908683975,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.7900481307764868
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.7,
+            "R@5": 0.004140786749482402,
+            "R@10": 0.007246376811594203,
+            "MRR": 1.0,
+            "NDCG@10": 0.684742816760299
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.2,
+            "P@10": 0.2,
+            "R@5": 0.000649772579597141,
+            "R@10": 0.001299545159194282,
+            "MRR": 0.25,
+            "NDCG@10": 0.05473986210210935
+          }
+        ],
+        "avg_ms": 9.758262509421911,
+        "top5_titles": {
+          "ai_student": [
+            "Administrative Back Office Support Specialist",
+            "Solutions Engineer - Synthetic Biology: Early Stage Project, X",
+            "Postdoctoral Appointee - AMO Physics Group",
+            "Associate Director of Data Science (Deep Learning)",
+            "Nonclinical Operations Coordinator"
+          ],
+          "data_analyst": [
+            "Finance Ops Analyst \u2013 National Retail (NC/PC)",
+            "Business Analyst, Property",
+            "Partner Business Development Manager, Windows 11 Pro",
+            "Spring 2024 - Quality Engineering Intern",
+            "Quality Engineer"
+          ],
+          "ml_engineer": [
+            "Information Systems Analyst",
+            "Staff Machine Learning Engineer",
+            "Big Data Engineer",
+            "Project: Developing SQL Scripts in EPIC",
+            "Capital Markets Specialist - ETF"
+          ],
+          "frontend_dev": [
+            "Websphere Portal",
+            "Frontend UI Developer",
+            "Sr Front End Web Developer",
+            "Frontend Developer",
+            "React JS Developer"
+          ],
+          "backend_dev": [
+            "Senior Software Engineer, Oncology",
+            "Networking Administrator",
+            "Senior React Developer",
+            "Backend API Developer",
+            "Python Developer"
+          ],
+          "senior_swe": [
+            "Lead Software Engineer",
+            "Sr. Java Developer [10+ Years]",
+            "Software Engineer",
+            "Kubernetes Admin",
+            "Senior Java Developer"
+          ],
+          "fresh_graduate": [
+            "Senior Quality Assurance Automation Engineer",
+            "Lab Test /Quality Assurance Engineer",
+            "Data Scientist",
+            "Lead Python Developer",
+            "Quality Assurance Engineer"
+          ],
+          "career_changer": [
+            "Billing Analyst",
+            "Logistics Coordinator",
+            "Portfolio Administrator/Data Assistant",
+            "Business Analyst",
+            "Research Coordinator, Impressionist & Modern Art (Temp)"
+          ]
+        }
+      },
+      "hybrid": {
+        "mean": {
+          "P@5": 0.6000000000000001,
+          "P@10": 0.5375000000000001,
+          "R@5": 0.004689508370814407,
+          "R@10": 0.007362402743241439,
+          "MRR": 0.6354166666666666,
+          "NDCG@10": 0.4140273099988916
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.4,
+            "P@10": 0.2,
+            "R@5": 0.00904977375565611,
+            "R@10": 0.00904977375565611,
+            "MRR": 0.3333333333333333,
+            "NDCG@10": 0.1951890007906611
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.4,
+            "P@10": 0.4,
+            "R@5": 0.0029585798816568047,
+            "R@10": 0.005917159763313609,
+            "MRR": 0.5,
+            "NDCG@10": 0.3009858568732893
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.6,
+            "P@10": 0.4,
+            "R@5": 0.0084985835694051,
+            "R@10": 0.0113314447592068,
+            "MRR": 0.5,
+            "NDCG@10": 0.22706918478270066
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.8,
+            "P@10": 0.8,
+            "R@5": 0.004509582863585118,
+            "R@10": 0.009019165727170236,
+            "MRR": 0.5,
+            "NDCG@10": 0.6089350021408747
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.8,
+            "P@10": 0.7,
+            "R@5": 0.0041279669762641896,
+            "R@10": 0.007223942208462332,
+            "MRR": 1.0,
+            "NDCG@10": 0.4107539378461701
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 0.8,
+            "P@10": 0.8,
+            "R@5": 0.0035810205908683975,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.7643246820991497
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 0.8,
+            "P@10": 0.7,
+            "R@5": 0.004140786749482402,
+            "R@10": 0.007246376811594203,
+            "MRR": 1.0,
+            "NDCG@10": 0.6839667299017888
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.2,
+            "P@10": 0.3,
+            "R@5": 0.000649772579597141,
+            "R@10": 0.001949317738791423,
+            "MRR": 0.25,
+            "NDCG@10": 0.12099408555649839
+          }
+        ],
+        "avg_ms": 9.828087488131132,
+        "top5_titles": {
+          "ai_student": [
+            "Administrative Back Office Support Specialist",
+            "Solutions Engineer - Synthetic Biology: Early Stage Project, X",
+            "Associate Director of Data Science (Deep Learning)",
+            "Nonclinical Operations Coordinator",
+            "Staff Machine Learning Engineer"
+          ],
+          "data_analyst": [
+            "Finance Ops Analyst \u2013 National Retail (NC/PC)",
+            "Business Analyst",
+            "BI Developer",
+            "Data Entry Specialist",
+            "Tableau Architect"
+          ],
+          "ml_engineer": [
+            "Information Systems Analyst",
+            "Staff Machine Learning Engineer",
+            "Big Data Engineer",
+            "Senior Cyber Modeler",
+            "Software Engineer - Quantitative"
+          ],
+          "frontend_dev": [
+            "Websphere Portal",
+            "Frontend UI Developer",
+            "Sr Front End Web Developer",
+            "Frontend Developer",
+            "React JS Developer"
+          ],
+          "backend_dev": [
+            "Senior Software Engineer, Oncology",
+            "Senior React Developer",
+            "Backend API Developer",
+            "Python Developer",
+            "Node.js Developer"
+          ],
+          "senior_swe": [
+            "Sr. Java Developer [10+ Years]",
+            "Software Engineer",
+            "Kubernetes Admin",
+            "Senior Java Developer",
+            "Java Developer"
+          ],
+          "fresh_graduate": [
+            "Senior Quality Assurance Automation Engineer",
+            "Lab Test /Quality Assurance Engineer",
+            "Data Scientist",
+            "Lead Python Developer",
+            "Senior Test Engineer with ISTQB"
+          ],
+          "career_changer": [
+            "Billing Analyst",
+            "Logistics Coordinator",
+            "Portfolio Administrator/Data Assistant",
+            "Business Analyst",
+            "Research Coordinator, Impressionist & Modern Art (Temp)"
+          ]
+        }
+      },
+      "semantic_all": {
+        "mean": {
+          "P@5": 0.75,
+          "P@10": 0.6625,
+          "R@5": 0.005359390810152848,
+          "R@10": 0.00956861878476951,
+          "MRR": 0.7916666666666666,
+          "NDCG@10": 0.5383860142496751
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.4,
+            "P@10": 0.3,
+            "R@5": 0.00904977375565611,
+            "R@10": 0.013574660633484163,
+            "MRR": 0.3333333333333333,
+            "NDCG@10": 0.19772454887361984
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.004437869822485207,
+            "R@10": 0.008875739644970414,
+            "MRR": 1.0,
+            "NDCG@10": 0.47010174003740723
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.0084985835694051,
+            "R@10": 0.0169971671388102,
+            "MRR": 0.5,
+            "NDCG@10": 0.34668570707277807
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.8,
+            "P@10": 0.9,
+            "R@5": 0.004509582863585118,
+            "R@10": 0.010146561443066516,
+            "MRR": 1.0,
+            "NDCG@10": 0.7453597752277842
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.0041279669762641896,
+            "R@10": 0.006191950464396285,
+            "MRR": 1.0,
+            "NDCG@10": 0.5129378220282463
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 1.0,
+            "P@10": 0.8,
+            "R@5": 0.004476275738585497,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.7587084528964987
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 1.0,
+            "P@10": 1.0,
+            "R@5": 0.005175983436853002,
+            "R@10": 0.010351966873706004,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.002599090318388564,
+            "R@10": 0.003248862897985705,
+            "MRR": 0.5,
+            "NDCG@10": 0.2755700678610666
+          }
+        ],
+        "avg_ms": 30.395012508961372,
+        "top5_titles": {
+          "ai_student": [
+            "Solutions Engineer - Synthetic Biology: Early Stage Project, X",
+            "Administrative Back Office Support Specialist",
+            "Senior Data Scientist",
+            "Associate Director of Data Science (Deep Learning)",
+            "Intern, Electrical Engineering (Summer 2024)"
+          ],
+          "data_analyst": [
+            "Business Analyst, Property",
+            "Data Analyst",
+            "Business Analyst",
+            "Finance Ops Analyst \u2013 National Retail (NC/PC)",
+            "Tableau Architect"
+          ],
+          "ml_engineer": [
+            "Information Systems Analyst",
+            "Big Data Engineer",
+            "Software Engineer - Quantitative",
+            "Mid/Senior ML Engineer",
+            "Research Development Civil Engineering"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Websphere Portal",
+            "Frontend UI Developer",
+            "front end react developer",
+            "Senior React Developer"
+          ],
+          "backend_dev": [
+            "Node.js Developer",
+            "Backend API Developer",
+            "Python Developer",
+            "Senior Full Stack Engineer (Hybrid-Onsite-Detroit, MI) - React.JS, Node.JS",
+            "Senior React Developer"
+          ],
+          "senior_swe": [
+            "Lead Software Engineer",
+            "Sr. Java Developer [10+ Years]",
+            "Senior Java Developer",
+            "Platform Engineer",
+            "Java Developer"
+          ],
+          "fresh_graduate": [
+            "Senior Quality Assurance Automation Engineer",
+            "QA Selenium Tester (Entry Level)",
+            "Mobile Application Developer",
+            "Senior Test Engineer with ISTQB",
+            "Lab Test /Quality Assurance Engineer"
+          ],
+          "career_changer": [
+            "Billing Analyst",
+            "Business Analyst",
+            "Information Systems Analyst",
+            "Reporting Analyst -Business Ops",
+            "Gaming Business Analyst"
+          ]
+        }
+      },
+      "semantic": {
+        "mean": {
+          "P@5": 0.75,
+          "P@10": 0.6625,
+          "R@5": 0.005359390810152848,
+          "R@10": 0.00956861878476951,
+          "MRR": 0.7916666666666666,
+          "NDCG@10": 0.5509480191521792
+        },
+        "per_profile": [
+          {
+            "profile": "ai_student",
+            "P@5": 0.4,
+            "P@10": 0.3,
+            "R@5": 0.00904977375565611,
+            "R@10": 0.013574660633484163,
+            "MRR": 0.3333333333333333,
+            "NDCG@10": 0.19772454887361984
+          },
+          {
+            "profile": "data_analyst",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.004437869822485207,
+            "R@10": 0.008875739644970414,
+            "MRR": 1.0,
+            "NDCG@10": 0.5669053445078731
+          },
+          {
+            "profile": "ml_engineer",
+            "P@5": 0.6,
+            "P@10": 0.6,
+            "R@5": 0.0084985835694051,
+            "R@10": 0.0169971671388102,
+            "MRR": 0.5,
+            "NDCG@10": 0.34668570707277807
+          },
+          {
+            "profile": "frontend_dev",
+            "P@5": 0.8,
+            "P@10": 0.9,
+            "R@5": 0.004509582863585118,
+            "R@10": 0.010146561443066516,
+            "MRR": 1.0,
+            "NDCG@10": 0.7453597752277842
+          },
+          {
+            "profile": "backend_dev",
+            "P@5": 0.8,
+            "P@10": 0.6,
+            "R@5": 0.0041279669762641896,
+            "R@10": 0.006191950464396285,
+            "MRR": 1.0,
+            "NDCG@10": 0.5166302567778132
+          },
+          {
+            "profile": "senior_swe",
+            "P@5": 1.0,
+            "P@10": 0.8,
+            "R@5": 0.004476275738585497,
+            "R@10": 0.007162041181736795,
+            "MRR": 1.0,
+            "NDCG@10": 0.7587084528964987
+          },
+          {
+            "profile": "fresh_graduate",
+            "P@5": 1.0,
+            "P@10": 1.0,
+            "R@5": 0.005175983436853002,
+            "R@10": 0.010351966873706004,
+            "MRR": 1.0,
+            "NDCG@10": 1.0
+          },
+          {
+            "profile": "career_changer",
+            "P@5": 0.8,
+            "P@10": 0.5,
+            "R@5": 0.002599090318388564,
+            "R@10": 0.003248862897985705,
+            "MRR": 0.5,
+            "NDCG@10": 0.2755700678610666
+          }
+        ],
+        "avg_ms": 30.404912504309323,
+        "top5_titles": {
+          "ai_student": [
+            "Solutions Engineer - Synthetic Biology: Early Stage Project, X",
+            "Administrative Back Office Support Specialist",
+            "Senior Data Scientist",
+            "Associate Director of Data Science (Deep Learning)",
+            "Intern, Electrical Engineering (Summer 2024)"
+          ],
+          "data_analyst": [
+            "Data Analyst",
+            "Business Analyst",
+            "Finance Ops Analyst \u2013 National Retail (NC/PC)",
+            "Tableau Architect",
+            "Data Analyst"
+          ],
+          "ml_engineer": [
+            "Information Systems Analyst",
+            "Big Data Engineer",
+            "Software Engineer - Quantitative",
+            "Mid/Senior ML Engineer",
+            "Research Development Civil Engineering"
+          ],
+          "frontend_dev": [
+            "Frontend Developer",
+            "Websphere Portal",
+            "Frontend UI Developer",
+            "front end react developer",
+            "Senior React Developer"
+          ],
+          "backend_dev": [
+            "Node.js Developer",
+            "Backend API Developer",
+            "Python Developer",
+            "Senior Full Stack Engineer (Hybrid-Onsite-Detroit, MI) - React.JS, Node.JS",
+            "Senior React Developer"
+          ],
+          "senior_swe": [
+            "Lead Software Engineer",
+            "Sr. Java Developer [10+ Years]",
+            "Senior Java Developer",
+            "Platform Engineer",
+            "Java Developer"
+          ],
+          "fresh_graduate": [
+            "Senior Quality Assurance Automation Engineer",
+            "QA Selenium Tester (Entry Level)",
+            "Mobile Application Developer",
+            "Senior Test Engineer with ISTQB",
+            "Lab Test /Quality Assurance Engineer"
+          ],
+          "career_changer": [
+            "Billing Analyst",
+            "Business Analyst",
+            "Information Systems Analyst",
+            "Reporting Analyst -Business Ops",
+            "Gaming Business Analyst"
+          ]
+        }
+      }
+    }
+  },
+  "pool_study": [
+    {
+      "pool": "all jobs",
+      "P@10": 0.475,
+      "MRR": 0.625,
+      "NDCG@10": 0.3631395514547742
+    },
+    {
+      "pool": 1000,
+      "P@10": 0.475,
+      "MRR": 0.625,
+      "NDCG@10": 0.36281037204784455
+    },
+    {
+      "pool": 500,
+      "P@10": 0.525,
+      "MRR": 0.625,
+      "NDCG@10": 0.3959389199022246
+    },
+    {
+      "pool": 200,
+      "P@10": 0.5375000000000001,
+      "MRR": 0.6354166666666666,
+      "NDCG@10": 0.4140273099988916
+    },
+    {
+      "pool": 100,
+      "P@10": 0.65,
+      "MRR": 0.65625,
+      "NDCG@10": 0.5024993953482073
+    },
+    {
+      "pool": 50,
+      "P@10": 0.75,
+      "MRR": 0.6354166666666666,
+      "NDCG@10": 0.5548258061695379
+    }
+  ],
+  "weight_sweep": [
+    {
+      "w_skill": 0.0,
+      "w_tfidf": 1.0,
+      "NDCG@10 all jobs": 0.655346808619001,
+      "NDCG@10 shortlist": 0.655346808619001
+    },
+    {
+      "w_skill": 0.2,
+      "w_tfidf": 0.8,
+      "NDCG@10 all jobs": 0.5097499635302463,
+      "NDCG@10 shortlist": 0.5366096613556017
+    },
+    {
+      "w_skill": 0.4,
+      "w_tfidf": 0.6,
+      "NDCG@10 all jobs": 0.4063587047241172,
+      "NDCG@10 shortlist": 0.43873594229611956
+    },
+    {
+      "w_skill": 0.6,
+      "w_tfidf": 0.4,
+      "NDCG@10 all jobs": 0.3631395514547742,
+      "NDCG@10 shortlist": 0.4140273099988916
+    },
+    {
+      "w_skill": 0.8,
+      "w_tfidf": 0.2,
+      "NDCG@10 all jobs": 0.3367677193126913,
+      "NDCG@10 shortlist": 0.40705472245413554
+    },
+    {
+      "w_skill": 1.0,
+      "w_tfidf": 0.0,
+      "NDCG@10 all jobs": 0.3062749489189226,
+      "NDCG@10 shortlist": 0.4003639596246829
+    }
+  ],
+  "tfidf_parameter_study": [
+    {
+      "setting": "unigrams + bigrams, sublinear tf, min_df=2, max_df=0.8, 50k terms (used)",
+      "vocabulary": 50000,
+      "P@10": 0.8250000000000001,
+      "MRR": 0.9375,
+      "NDCG@10": 0.655346808619001
+    },
+    {
+      "setting": "unigrams only",
+      "vocabulary": 27625,
+      "P@10": 0.9,
+      "MRR": 1.0,
+      "NDCG@10": 0.675310994572503
+    },
+    {
+      "setting": "raw term frequency (no sublinear)",
+      "vocabulary": 50000,
+      "P@10": 0.85,
+      "MRR": 0.9375,
+      "NDCG@10": 0.6739772256415062
+    },
+    {
+      "setting": "min_df=1",
+      "vocabulary": 50000,
+      "P@10": 0.8125,
+      "MRR": 0.9375,
+      "NDCG@10": 0.6487462511256823
+    },
+    {
+      "setting": "min_df=5",
+      "vocabulary": 50000,
+      "P@10": 0.8250000000000001,
+      "MRR": 0.9375,
+      "NDCG@10": 0.6506498633804805
+    },
+    {
+      "setting": "max_df=1.0 (keep very common terms)",
+      "vocabulary": 50000,
+      "P@10": 0.8250000000000001,
+      "MRR": 0.9375,
+      "NDCG@10": 0.655346808619001
+    },
+    {
+      "setting": "vocabulary capped at 10k terms",
+      "vocabulary": 10000,
+      "P@10": 0.8,
+      "MRR": 0.9375,
+      "NDCG@10": 0.6401643597400415
+    }
+  ],
+  "skill_extraction": {
+    "examples": 32,
+    "gold_skills": 97,
+    "true_positives": 80,
+    "false_positives": 1,
+    "false_negatives": 17,
+    "micro": {
+      "precision": 0.9876543209876543,
+      "recall": 0.8247422680412371,
+      "f1": 0.898876404494382
+    },
+    "macro": {
+      "precision": 0.921875,
+      "recall": 0.8463541666666666,
+      "f1": 0.8735119047619049
+    },
+    "errors": [
+      {
+        "text": "Familiar with the MERN stack.",
+        "false_positives": [],
+        "false_negatives": [
+          "Express.js",
+          "MongoDB",
+          "Node.js",
+          "React"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "text": "Wrote unit tests in Jest and end-to-end tests in Cypress.",
+        "false_positives": [],
+        "false_negatives": [
+          "Jest"
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "text": "Deployed on Amazon Web Services using Lambda functions and S3 buckets.",
+        "false_positives": [],
+        "false_negatives": [
+          "AWS Lambda"
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "text": "Strong communicator who leads teams and mentors juniors.",
+        "false_positives": [],
+        "false_negatives": [
+          "Communication",
+          "Leadership",
+          "Mentoring"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "text": "R and Python for statistics and hypothesis testing.",
+        "false_positives": [],
+        "false_negatives": [
+          "R"
+        ],
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      {
+        "text": "Managed projects using Scrum and Jira.",
+        "false_positives": [],
+        "false_negatives": [
+          "Project Management"
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "text": "Excel at problem solving under pressure.",
+        "false_positives": [
+          "Excel"
+        ],
+        "false_negatives": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      {
+        "text": "Advanced MS Excel: pivot tables, VLOOKUP and macros.",
+        "false_positives": [],
+        "false_negatives": [
+          "Excel Macros"
+        ],
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      {
+        "text": "Fine-tuned BERT for named entity recognition with Hugging Face.",
+        "false_positives": [],
+        "false_negatives": [
+          "Fine-tuning"
+        ],
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      {
+        "text": "Designed wireframes and prototypes in Figma after user research.",
+        "false_positives": [],
+        "false_negatives": [
+          "Prototyping"
+        ],
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      {
+        "text": "Wrote stored procedures in T-SQL for SQL Server and tuned slow queries.",
+        "false_positives": [],
+        "false_negatives": [
+          "Query Optimization"
+        ],
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      {
+        "text": "Prepared financial statements under IFRS and handled accounts payable.",
+        "false_positives": [],
+        "false_negatives": [
+          "Financial Reporting"
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "text": "Analysed A/B tests and built forecasting models with time series data.",
+        "false_positives": [],
+        "false_negatives": [
+          "A/B Testing"
+        ],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      }
+    ]
+  },
+  "clustering": {
+    "dataset_jobs": 8020,
+    "k_selection": [
+      {
+        "k": 6,
+        "inertia": 5114.66455078125,
+        "silhouette": 0.055591244250535965,
+        "min_cluster_size": 620,
+        "max_cluster_size": 2000,
+        "selected": false
+      },
+      {
+        "k": 8,
+        "inertia": 4951.80810546875,
+        "silhouette": 0.05562789365649223,
+        "min_cluster_size": 513,
+        "max_cluster_size": 1366,
+        "selected": false
+      },
+      {
+        "k": 10,
+        "inertia": 4832.37548828125,
+        "silhouette": 0.05850961431860924,
+        "min_cluster_size": 395,
+        "max_cluster_size": 1455,
+        "selected": false
+      },
+      {
+        "k": 12,
+        "inertia": 4718.57421875,
+        "silhouette": 0.05757228657603264,
+        "min_cluster_size": 311,
+        "max_cluster_size": 1408,
+        "selected": false
+      },
+      {
+        "k": 15,
+        "inertia": 4567.6044921875,
+        "silhouette": 0.06296372413635254,
+        "min_cluster_size": 197,
+        "max_cluster_size": 980,
+        "selected": false
+      },
+      {
+        "k": 18,
+        "inertia": 4432.86767578125,
+        "silhouette": 0.06587249785661697,
+        "min_cluster_size": 166,
+        "max_cluster_size": 910,
+        "selected": false
+      },
+      {
+        "k": 21,
+        "inertia": 4315.7822265625,
+        "silhouette": 0.06710448861122131,
+        "min_cluster_size": 144,
+        "max_cluster_size": 819,
+        "selected": false
+      },
+      {
+        "k": 24,
+        "inertia": 4215.17578125,
+        "silhouette": 0.07764577120542526,
+        "min_cluster_size": 60,
+        "max_cluster_size": 968,
+        "selected": false
+      },
+      {
+        "k": 30,
+        "inertia": 4031.421630859375,
+        "silhouette": 0.08403776586055756,
+        "min_cluster_size": 60,
+        "max_cluster_size": 735,
+        "selected": true
+      }
+    ],
+    "selected_k": 30,
+    "silhouette": 0.08403776586055756,
+    "cluster_sizes": {
+      "min": 60,
+      "median": 232,
+      "max": 735
+    },
+    "clusters": [
+      {
+        "cluster": 0,
+        "size": 220,
+        "label": "Software Engineer: c++, engineering, engineer"
+      },
+      {
+        "cluster": 1,
+        "size": 485,
+        "label": "product, business, teams"
+      },
+      {
+        "cluster": 2,
+        "size": 225,
+        "label": "Finance & Accounting: accounts payable, accounting, accounts receivable"
+      },
+      {
+        "cluster": 3,
+        "size": 735,
+        "label": "status, employment, gender"
+      },
+      {
+        "cluster": 4,
+        "size": 353,
+        "label": "Cybersecurity Analyst: security, network, cybersecurity"
+      },
+      {
+        "cluster": 5,
+        "size": 338,
+        "label": "Backend Developer: java, javascript, developer"
+      },
+      {
+        "cluster": 6,
+        "size": 171,
+        "label": "Software Engineer: .net, c#, developer"
+      },
+      {
+        "cluster": 7,
+        "size": 312,
+        "label": "Finance & Accounting: financial, accounting, finance"
+      },
+      {
+        "cluster": 8,
+        "size": 404,
+        "label": "Project Manager: project, project management, project manager"
+      },
+      {
+        "cluster": 9,
+        "size": 329,
+        "label": "Software Engineer: software, engineer, development"
+      },
+      {
+        "cluster": 10,
+        "size": 393,
+        "label": "Business Analyst: business, agile, analyst"
+      },
+      {
+        "cluster": 11,
+        "size": 103,
+        "label": "adobe photoshop, adobe illustrator, graphic design"
+      },
+      {
+        "cluster": 12,
+        "size": 74,
+        "label": "amazon, geographic market, geographic"
+      },
+      {
+        "cluster": 13,
+        "size": 215,
+        "label": "Data Engineer: data, etl, sql"
+      },
+      {
+        "cluster": 14,
+        "size": 129,
+        "label": "Database Administrator: oracle database, sql, database"
+      },
+      {
+        "cluster": 15,
+        "size": 248,
+        "label": "DevOps Engineer: aws, devops, cloud"
+      },
+      {
+        "cluster": 16,
+        "size": 455,
+        "label": "excel, office, management"
+      },
+      {
+        "cluster": 17,
+        "size": 384,
+        "label": "employees, business, leave"
+      },
+      {
+        "cluster": 18,
+        "size": 272,
+        "label": "Data Analyst: data, sql, data analysis"
+      },
+      {
+        "cluster": 19,
+        "size": 291,
+        "label": "Sales: sales, crm, salesforce"
+      },
+      {
+        "cluster": 20,
+        "size": 236,
+        "label": "Marketing: marketing, digital marketing, campaigns"
+      },
+      {
+        "cluster": 21,
+        "size": 186,
+        "label": "supply, chain, supply chain"
+      },
+      {
+        "cluster": 22,
+        "size": 228,
+        "label": "clinical, compliance, regulatory"
+      },
+      {
+        "cluster": 23,
+        "size": 135,
+        "label": "essential, perform essential, essential functions"
+      },
+      {
+        "cluster": 24,
+        "size": 153,
+        "label": "Finance & Accounting: tax, accounting, payroll"
+      },
+      {
+        "cluster": 25,
+        "size": 89,
+        "label": "UI/UX Designer: ux, designer, design"
+      },
+      {
+        "cluster": 26,
+        "size": 168,
+        "label": "Data Scientist: machine learning, artificial intelligence, python"
+      },
+      {
+        "cluster": 27,
+        "size": 202,
+        "label": "Marketing: content, social media marketing, marketing"
+      },
+      {
+        "cluster": 28,
+        "size": 427,
+        "label": "Finance & Accounting: accounting, gaap, accountant"
+      },
+      {
+        "cluster": 29,
+        "size": 60,
+        "label": "Cloud Engineer: google, bonus equity, salary"
+      }
+    ]
+  }
+}

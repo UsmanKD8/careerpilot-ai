@@ -1,0 +1,96 @@
+{
+  "_about": "SYNTHETIC evaluation data. The 8 resumes are fictional and were written for this project. The relevance labels were written by the AI coding assistant BEFORE any metric was computed, from the job titles/role families only (not from the scoring formula), and were not changed afterwards. They have NOT been validated by a human recruiter. Review them before quoting the numbers as anything more than an indicative comparison.",
+  "grades": "2 = target role, 1 = related role, missing = not relevant",
+  "profiles": [
+    {
+      "id": "ai_student",
+      "label": "AI student",
+      "resume": "Third-year BS Artificial Intelligence student. Coursework in machine learning, deep learning and linear algebra. Built a sentiment classifier for movie reviews with PyTorch and Hugging Face transformers, and an image classifier for plant diseases using convolutional neural networks and OpenCV. Comfortable with Python, NumPy and Jupyter. Wrote a short report comparing model accuracy on a benchmark dataset. Looking for a research or engineering internship in AI.",
+      "sample_relevance": {"24": 2, "6": 2, "7": 2, "5": 2, "4": 1, "9": 1},
+      "category_relevance": {"AI Engineer": 2, "Machine Learning Engineer": 2, "NLP Engineer": 2, "Computer Vision Engineer": 2, "Data Scientist": 1, "Python Developer": 1}
+    },
+    {
+      "id": "data_analyst",
+      "label": "Data analyst",
+      "resume": "Data analyst with two years of experience in a retail company. I write SQL queries to pull sales and inventory figures, build weekly Excel reports with pivot tables and maintain Power BI and Tableau dashboards for the regional managers. Automated a monthly revenue report, cutting preparation time from 6 hours to 1 hour. Comfortable explaining trends to non-technical colleagues.",
+      "sample_relevance": {"1": 2, "2": 2, "3": 2, "23": 1, "4": 1},
+      "category_relevance": {"Data Analyst": 2, "Business Analyst": 1, "Data Engineer": 1, "Data Scientist": 1}
+    },
+    {
+      "id": "ml_engineer",
+      "label": "Machine learning engineer",
+      "resume": "Machine learning engineer, three years. I train and ship prediction models: gradient boosting and neural networks in scikit-learn and PyTorch, served through FastAPI inside Docker containers. Set up MLflow experiment tracking and a CI/CD pipeline that retrains a churn model every week. Reduced inference latency by 35% with batching. Strong Python and SQL.",
+      "sample_relevance": {"5": 2, "4": 2, "6": 1, "7": 1, "8": 1, "24": 1},
+      "category_relevance": {"Machine Learning Engineer": 2, "AI Engineer": 2, "Data Scientist": 1, "NLP Engineer": 1, "Computer Vision Engineer": 1, "Data Engineer": 1}
+    },
+    {
+      "id": "frontend_dev",
+      "label": "Frontend developer",
+      "resume": "Frontend developer who enjoys building fast, accessible user interfaces. Four years with React, TypeScript, JavaScript, HTML and CSS. Rebuilt a checkout flow as a responsive single-page app and improved the Lighthouse accessibility score from 71 to 98. Works closely with designers in Figma and writes component tests with Jest.",
+      "sample_relevance": {"11": 2, "12": 1, "13": 1},
+      "category_relevance": {"Frontend Developer": 2, "Full Stack Developer": 1, "UI/UX Designer": 1, "Software Engineer": 1}
+    },
+    {
+      "id": "backend_dev",
+      "label": "Backend developer",
+      "resume": "Backend developer focused on APIs and databases. Built REST services in Node.js and TypeScript on PostgreSQL, packaged with Docker. Designed a queue-based order service that handles 2 million requests per day. Also maintained a Django admin tool in Python. Careful about query performance, logging and automated tests.",
+      "sample_relevance": {"10": 2, "9": 2, "12": 1, "20": 1, "21": 1, "16": 1},
+      "category_relevance": {"Backend Developer": 2, "Python Developer": 1, "Full Stack Developer": 1, "Software Engineer": 1, "DevOps Engineer": 1}
+    },
+    {
+      "id": "senior_swe",
+      "label": "Experienced software engineer",
+      "resume": "Senior software engineer with eight years of experience building transaction systems for a bank. Java and Spring Boot microservices backed by SQL databases, deployed on AWS with Docker and Kubernetes. Led a team of five, introduced code review standards and a CI/CD pipeline, and mentored junior engineers. Migrated a monolith to services with zero downtime.",
+      "sample_relevance": {"20": 2, "10": 2, "16": 1, "15": 1, "21": 1, "12": 1},
+      "category_relevance": {"Software Engineer": 2, "Backend Developer": 2, "DevOps Engineer": 1, "Cloud Engineer": 1, "Full Stack Developer": 1}
+    },
+    {
+      "id": "fresh_graduate",
+      "label": "Fresh graduate",
+      "resume": "Fresh BS Computer Science graduate. Final-year project: an Android app for booking campus rooms, written in Kotlin and Java with Firebase. Three-month internship as a QA intern writing Selenium regression tests in Python and reporting bugs in Jira. Knows Git, SQL and basic data structures. Eager to learn and open to any entry-level software role.",
+      "sample_relevance": {"19": 2, "17": 2, "20": 1, "9": 1, "18": 1},
+      "category_relevance": {"Software Engineer": 2, "Mobile Developer": 2, "QA Engineer": 2, "Backend Developer": 1, "Python Developer": 1}
+    },
+    {
+      "id": "career_changer",
+      "label": "Career changer (accounting to data)",
+      "resume": "Accountant with six years of experience preparing financial statements and budgets, now moving into data analytics. Advanced Excel user (pivot tables, VLOOKUP, Power Query). Recently completed online courses in SQL and Power BI and built a dashboard of monthly expenses for my department. Learning Python for data cleaning. Detail-oriented and comfortable presenting numbers to management.",
+      "sample_relevance": {"1": 2, "3": 2, "2": 1, "23": 1},
+      "category_relevance": {"Data Analyst": 2, "Business Analyst": 1, "Finance & Accounting": 1}
+    }
+  ],
+  "skill_extraction": [
+    {"text": "Built REST APIs with FastAPI and PostgreSQL, deployed with Docker.", "skills": ["REST APIs", "FastAPI", "PostgreSQL", "Docker"]},
+    {"text": "Experienced with Postgres and k8s in production.", "skills": ["PostgreSQL", "Kubernetes"]},
+    {"text": "Used Pandas/NumPy for EDA and plotted results in Matplotlib.", "skills": ["Pandas", "NumPy", "Exploratory Data Analysis", "Matplotlib"]},
+    {"text": "Trained CNNs in tensorflow and keras for image classification.", "skills": ["Convolutional Neural Networks", "TensorFlow", "Keras", "Image Classification"]},
+    {"text": "Familiar with the MERN stack.", "skills": ["MongoDB", "Express.js", "React", "Node.js"]},
+    {"text": "Wrote unit tests in Jest and end-to-end tests in Cypress.", "skills": ["Unit Testing", "Jest", "Cypress"]},
+    {"text": "Deployed on Amazon Web Services using Lambda functions and S3 buckets.", "skills": ["AWS", "AWS Lambda", "Amazon S3"]},
+    {"text": "I don't know Rust and have never used Kubernetes.", "skills": []},
+    {"text": "Strong communicator who leads teams and mentors juniors.", "skills": ["Communication", "Leadership", "Mentoring"]},
+    {"text": "Created ETL jobs in Apache Airflow feeding a Snowflake data warehouse.", "skills": ["ETL", "Airflow", "Snowflake", "Data Warehousing"]},
+    {"text": "Proficient in Go and gRPC microservices.", "skills": ["Go", "gRPC", "Microservices"]},
+    {"text": "We go to market fast and spring into action.", "skills": []},
+    {"text": "R and Python for statistics and hypothesis testing.", "skills": ["R", "Python", "Statistics", "Hypothesis Testing"]},
+    {"text": "Managed projects using Scrum and Jira.", "skills": ["Project Management", "Scrum", "Jira"]},
+    {"text": "Excel at problem solving under pressure.", "skills": ["Problem Solving"]},
+    {"text": "Advanced MS Excel: pivot tables, VLOOKUP and macros.", "skills": ["Excel", "Pivot Tables", "VLOOKUP", "Excel Macros"]},
+    {"text": "Languages: C, C++, C#, Java, JavaScript.", "skills": ["C", "C++", "C#", "Java", "JavaScript"]},
+    {"text": "Developed a .NET Core service and an ASP.NET web app.", "skills": [".NET", "ASP.NET"]},
+    {"text": "Fine-tuned BERT for named entity recognition with Hugging Face.", "skills": ["Fine-tuning", "BERT", "Named Entity Recognition", "Hugging Face"]},
+    {"text": "Built a RAG chatbot using LangChain and a vector database.", "skills": ["Retrieval-Augmented Generation", "Chatbots", "LangChain", "Vector Databases"]},
+    {"text": "Designed wireframes and prototypes in Figma after user research.", "skills": ["Wireframing", "Prototyping", "Figma", "UX Research"]},
+    {"text": "Ran SEO and Google Ads campaigns; tracked results in Google Analytics.", "skills": ["SEO", "Google Ads", "Google Analytics"]},
+    {"text": "Set up CI/CD with GitHub Actions and infrastructure as code in Terraform.", "skills": ["CI/CD", "GitHub Actions", "Infrastructure as Code", "Terraform"]},
+    {"text": "Wrote stored procedures in T-SQL for SQL Server and tuned slow queries.", "skills": ["Stored Procedures", "T-SQL", "SQL Server", "Query Optimization"]},
+    {"text": "Built mobile apps in Flutter (Dart) and React Native.", "skills": ["Flutter", "Dart", "React Native"]},
+    {"text": "Prepared financial statements under IFRS and handled accounts payable.", "skills": ["Financial Reporting", "IFRS", "Accounts Payable"]},
+    {"text": "Performed penetration testing with Burp Suite and Kali Linux.", "skills": ["Penetration Testing", "Burp Suite", "Kali Linux"]},
+    {"text": "Reach me at dev.python@example.com or github.com/react-fan.", "skills": []},
+    {"text": "Knowledge of object oriented programming, data structures and algorithms.", "skills": ["Object-Oriented Programming", "Data Structures", "Algorithms"]},
+    {"text": "Analysed A/B tests and built forecasting models with time series data.", "skills": ["A/B Testing", "Forecasting", "Time Series Analysis"]},
+    {"text": "Worked with Spark on Databricks to process 2 TB of logs.", "skills": ["Apache Spark", "Databricks"]},
+    {"text": "Comfortable with HTML5, CSS3, Sass and Tailwind.", "skills": ["HTML", "CSS", "Sass", "Tailwind CSS"]}
+  ]
+}
