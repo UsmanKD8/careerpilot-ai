@@ -98,44 +98,64 @@ const manualPlatforms = [
   { name: "Indeed", url: "https://www.indeed.com/", note: "Browse current job openings from the official search page." },
   { name: "The Muse", url: "https://www.themuse.com/search", note: "Manual job search only; not licensed here for automated AI aggregation." },
 ];
+// Build a search link for an external job site
 function manualLink(platform:typeof manualPlatforms[number], filters:Filters) {
   const keyword=filters.title.trim(), country=filters.country.trim();
+  // Link for LinkedIn
   if(platform.name==="LinkedIn") {const url=new URL("https://www.linkedin.com/jobs/search/");if(keyword)url.searchParams.set("keywords",keyword);if(country)url.searchParams.set("location",country);return url.href;}
+  // Link for Upwork
   if(platform.name==="Upwork" && keyword){const url=new URL(platform.url);url.searchParams.set("q",keyword);return url.href;}
+  // Link for Facebook
   if(platform.name==="Facebook" && (keyword||country)){const url=new URL("https://www.facebook.com/search/groups/");url.searchParams.set("q",[keyword,country,"jobs"].filter(Boolean).join(" "));return url.href;}
+  // Link for Indeed
   if(platform.name==="Indeed"){const url=new URL("https://www.indeed.com/jobs");if(keyword)url.searchParams.set("q",keyword);if(country)url.searchParams.set("l",country);return url.href;}
   return platform.url;
 }
+// Fill the filters from the saved preferences
 function fromPreferences(p: JobPreferences): Filters {
   return { title: p.title ?? "", country: p.country ?? "", kind: "employment", remote: p.remote === true ? "remote" : p.remote === false ? "non_remote" : "", employment_type: p.employment_type ?? "", experience_level: p.experience_level ?? "" };
 }
+// Allow only safe web links
 function safeUrl(value: string | null | undefined) {
+  // No link was given
   if (!value) return undefined;
   try {
     const url = new URL(value);
     return (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password ? value : undefined;
   } catch { return undefined; }
 }
+// Turn a code like "full_time" into readable text
 function label(value: string | null | undefined) {
   return (value || "").trim().replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 }
+// Add missing fetch details to each job
 function enrichResult(result:Result): Result {
   return {...result, jobs:result.jobs.map(job=>{ const provider=result.providers.find(p=>p.name.toLowerCase()===job.source.toLowerCase()); return {...job,fetched_at:job.fetched_at ?? provider?.fetched_at,provider_status:provider?.status,provider_cache_age_seconds:provider?.cache_age_seconds}; })};
 }
+// Show a date in a readable format
 function date(value?: string | null) {
+  // No date was given
   if (!value) return "Not supplied";
   const d = new Date(value);
   return Number.isFinite(d.getTime()) ? d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "Not supplied";
 }
+// Show how old the results are
 function freshness(seconds?: number | null) {
+  // The age is unknown
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "";
+  // Under one minute
   if (seconds < 60) return "less than a minute old";
+  // Under one hour
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min old`;
+  // Under one day
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} h old`;
   return `${Math.floor(seconds / 86400)} d old`;
 }
+// Show the salary range of a job
 function salary(job: LiveJob) {
+  // No numeric salary was given
   if (job.salary_min == null && job.salary_max == null) return job.salary_text ? "Provider compensation: "+job.salary_text : null;
+  // Format a number with its currency
   const fmt = (v: number) => {
     try { return new Intl.NumberFormat(undefined, { style: job.currency ? "currency" : "decimal", currency: job.currency || undefined, maximumFractionDigits: 0 }).format(v); }
     catch { return String(v) + (job.currency ? ` ${job.currency}` : ""); }
@@ -144,14 +164,18 @@ function salary(job: LiveJob) {
   const max = job.salary_max != null ? fmt(job.salary_max) : "";
   return (min && max && min !== max ? `${min} – ${max}` : min || max) + (job.salary_period ? ` / ${job.salary_period}` : "");
 }
+// Show the allowed time zones
 function timezoneList(value?:number[]|null) { return value?.map(v=>typeof v==="number" ? "UTC"+(v>=0?"+":"")+v : String(v)).join(", ") || ""; }
+// Show the match score
 function score(job: LiveJob) {
   return job.match_pct != null && Number.isFinite(job.match_pct) ? `${job.match_pct.toFixed(1)}%` : "Not scored";
 }
+// Check whether a job has expired
 function expiryPassed(job: LiveJob) {
   const expiry = job.expires_at ? new Date(job.expires_at).getTime() : NaN;
   return Number.isFinite(expiry) && expiry < Date.now();
 }
+// Build the search request from the filters
 function filteredRequest(s: SearchRequest, page: number) {
   const f = s.filters;
   return { title: f.title.trim() || undefined, country: f.country.trim() || undefined,
@@ -162,6 +186,7 @@ function filteredRequest(s: SearchRequest, page: number) {
 const providerNames: Record<Provider["status"], string> = {
   ok: "Fetched", cached: "Cached", partial: "Partial", unavailable: "Unavailable", not_applicable: "Not applicable",
 };
+// Show the status of one job source
 function ProviderCard({ provider }: { provider: Provider }) {
   const href = safeUrl(provider.source_url);
   return <article className="live-provider">
@@ -173,8 +198,10 @@ function ProviderCard({ provider }: { provider: Provider }) {
     {href && <a className="link" href={href} target="_blank" rel="noopener noreferrer">Provider website <ArrowUpRight /></a>}
   </article>;
 }
+// Show the full details of a job
 function JobDetail({ job, saved, onClose, onSave, onCompare, onTrack }: { job: LiveJob; saved: boolean; onClose: () => void; onSave: () => void; onCompare: () => void; onTrack?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Open the dialog when it appears and close it when removed
   useEffect(() => { const dialog = ref.current; if (dialog && !dialog.open) dialog.showModal(); return () => { if (dialog?.open) dialog.close(); }; }, []);
   const url = safeUrl(job.application_url), source = safeUrl(job.source_url), expired = expiryPassed(job);
   return <dialog ref={ref} className="live-detail" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === e.currentTarget) onClose(); }} aria-labelledby="live-detail-title">
@@ -211,6 +238,7 @@ function JobDetail({ job, saved, onClose, onSave, onCompare, onTrack }: { job: L
     </div>
   </dialog>;
 }
+// The main live job search screen
 export function LiveDiscovery({ preferences, text, saved, onSave, onCompare, onSummary, onPreferences, onTrack }: Props) {
   const [filters, setFilters] = useState<Filters>(() => fromPreferences(preferences));
   const [useCv, setUseCv] = useState(true);
@@ -221,8 +249,11 @@ export function LiveDiscovery({ preferences, text, saved, onSave, onCompare, onS
   const [selected, setSelected] = useState<LiveJob>();
   const [showProviders, setShowProviders] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // Cancel the running search when leaving the page
   useEffect(() => () => abortRef.current?.abort(), []);
+  // Update one search filter
   const update = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters(old => ({ ...old, [key]: value }));
+  // Search live jobs through the server
   async function search(s: SearchRequest, page = 1) {
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -233,13 +264,17 @@ export function LiveDiscovery({ preferences, text, saved, onSave, onCompare, onS
     setResult(undefined);
     try {
       const response = await request<Result>("live-jobs/search", { ...json(filteredRequest(s, page)), signal: controller.signal });
+      // Show the results if this search was not cancelled
       if (!controller.signal.aborted) { setResult(enrichResult(response)); onSummary?.({ count:response.total_results, partial:response.partial, title:s.filters.title.trim()||undefined, country:s.filters.country.trim()||undefined, kind:s.filters.kind, fetchedAt:response.providers.map(p=>p.fetched_at).filter((p):p is string=>!!p).sort().at(-1) }); }
     } catch (e) {
+      // Show the error if this search was not cancelled
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Search failed. Please try again.");
     } finally {
+      // Stop the loading state if this search was not cancelled
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+  // Save the preferences and start the search
   function startSearch() { onPreferences?.({ ...preferences, title:filters.title.trim()||undefined, country:filters.country.trim()||undefined, remote:filters.remote ? filters.remote==="remote" : undefined, employment_type:filters.employment_type||undefined, experience_level:filters.experience_level||undefined }); void search({ filters: { ...filters }, useCv, text }); }
   const active = activeSearch?.filters;
   const count = result?.total_results ?? 0;

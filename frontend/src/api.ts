@@ -113,6 +113,7 @@ export type Ranked = {
   match_pct: number;
 };
 export type WorkspaceMetadata = {jobs: Omit<Ranked,"matched"|"missing"|"coverage_pct"|"similarity_pct"|"match_pct">[]; missing_ids:string[]};
+// Convert saved jobs to the list format used on screen
 export function metadataRows(meta:WorkspaceMetadata): Ranked[] {
   return meta.jobs.map(j=>({...j,matched:[],missing:[],coverage_pct:0,similarity_pct:0,match_pct:0,unscored:true,is_recommendation:false}));
 }
@@ -140,6 +141,7 @@ export type Status = {
   generative_ai?: { configured: boolean };
 };
 /** Checks with full points, out of all checks in the breakdown. */
+// Get the score checks from the report
 export function checks(report: Report) {
   const all = Object.values(report.breakdown);
   return {
@@ -147,8 +149,10 @@ export function checks(report: Report) {
     total: all.length,
   };
 }
+// Send a request to the server and return JSON
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/" + path, { cache: "no-store", ...init });
+  // The server returned an error
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw Error(
@@ -160,6 +164,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.json();
 }
+// Prepare a JSON request body
 export function json(body: unknown, method = "POST") {
   return {
     method,
@@ -167,7 +172,9 @@ export function json(body: unknown, method = "POST") {
     body: JSON.stringify(body),
   };
 }
+// Send a CV file to the server and get its text
 export async function extract(file: File) {
+  // Reject files over 5 MB
   if (file.size > 5 * 1024 * 1024) throw Error("Choose a file under 5 MB.");
   return (
     await request<{ text: string }>("extract", {
@@ -177,6 +184,7 @@ export async function extract(file: File) {
     })
   ).text;
 }
+// Analyze the CV again whenever it changes
 export function useAnalysis(text: string, custom: Job[], filters: JobPreferences = defaultFilters, metadata:Ranked[] = [], method:MatchMethod="hybrid") {
   const [result, set] = useState<{
     text: string;
@@ -187,19 +195,24 @@ export function useAnalysis(text: string, custom: Job[], filters: JobPreferences
   }>();
   const [error, warn] = useState("");
   const [retry, reload] = useState(0);
+  // Run the analysis when the CV, jobs or filters change
   useEffect(() => {
     const controller = new AbortController();
     warn("");
+    // Nothing to analyze
     if (!text.trim()) return;
+    // Wait briefly so we do not send a request for every key press
     const timer = setTimeout(() => {
       request<Report>("analyze", {
         ...json({ text, custom, filters, method }),
         signal: controller.signal,
       })
         .then((report) => {
+          // Save the report if this request is still current
           if (!controller.signal.aborted) set({ text, custom, filters, method, report });
         })
         .catch((e) => {
+          // Show the error if this request is still current
           if (!controller.signal.aborted) warn(e.message);
         });
     }, 240);
@@ -210,6 +223,7 @@ export function useAnalysis(text: string, custom: Job[], filters: JobPreferences
   }, [text, custom, filters, method, retry]);
   const current = result?.text === text && result.custom === custom && result.filters === filters && result.method === method;
   const report = current ? result.report : null;
+  // Prepare the jobs for display
   const mapJobs = (rows: Ranked[]) => rows.map((j) => {
     const role = custom.find((r) => r.id === j.id);
     const company = role?.company || j.company || "",

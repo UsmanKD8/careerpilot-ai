@@ -14,11 +14,13 @@ def now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+# Adds created and updated times to a table
 class Timestamps:
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
 
 
+# Table for the user profile
 class UserProfile(Timestamps, Base):
     __tablename__ = "user_profiles"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -28,6 +30,7 @@ class UserProfile(Timestamps, Base):
     preferences: Mapped["UserPreference"] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
 
 
+# Table for the user preferences
 class UserPreference(Timestamps, Base):
     __tablename__ = "user_preferences"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -41,6 +44,7 @@ class UserPreference(Timestamps, Base):
     user: Mapped[UserProfile] = relationship(back_populates="preferences")
 
 
+# Table for saved resumes
 class Resume(Timestamps, Base):
     __tablename__ = "resumes"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -53,6 +57,7 @@ class Resume(Timestamps, Base):
     analyses: Mapped[list["AnalysisResult"]] = relationship(back_populates="resume", cascade="all, delete-orphan")
 
 
+# Table for older versions of a resume
 class ResumeVersion(Base):
     __tablename__ = "resume_versions"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -64,6 +69,7 @@ class ResumeVersion(Base):
     resume: Mapped[Resume] = relationship(back_populates="versions")
 
 
+# Table for resume analysis results
 class AnalysisResult(Base):
     __tablename__ = "analysis_results"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -79,6 +85,7 @@ class AnalysisResult(Base):
     resume: Mapped[Resume] = relationship(back_populates="analyses")
 
 
+# Table for known skills
 class Skill(Base):
     __tablename__ = "skills"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -88,6 +95,7 @@ class Skill(Base):
     aliases: Mapped[list] = mapped_column(JSON, default=list)
 
 
+# Table for jobs from the dataset
 class Job(Base):
     __tablename__ = "jobs"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
@@ -121,6 +129,7 @@ class SavedJob(Base):
     job: Mapped[Job | None] = relationship(primaryjoin="foreign(SavedJob.job_id) == Job.id", viewonly=True)
 
 
+# Table for job applications
 class Application(Timestamps, Base):
     __tablename__ = "applications"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -134,6 +143,7 @@ class Application(Timestamps, Base):
         back_populates="application", cascade="all, delete-orphan", order_by="ApplicationStatusHistory.id")
 
 
+# Table for changes in application status
 class ApplicationStatusHistory(Base):
     __tablename__ = "application_status_history"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -144,6 +154,7 @@ class ApplicationStatusHistory(Base):
     application: Mapped[Application] = relationship(back_populates="history")
 
 
+# Table for learning roadmaps
 class LearningRoadmap(Base):
     __tablename__ = "learning_roadmaps"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -155,6 +166,7 @@ class LearningRoadmap(Base):
         back_populates="roadmap", cascade="all, delete-orphan", order_by="LearningMilestone.position")
 
 
+# Table for the steps of a roadmap
 class LearningMilestone(Base):
     __tablename__ = "learning_milestones"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -170,6 +182,7 @@ class LearningMilestone(Base):
     roadmap: Mapped[LearningRoadmap] = relationship(back_populates="milestones")
 
 
+# Table for saved cover letters
 class CoverLetter(Base):
     __tablename__ = "cover_letters"
     id: Mapped[int] = mapped_column(primary_key=True)

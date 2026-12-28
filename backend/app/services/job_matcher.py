@@ -42,6 +42,7 @@ def build_parts(frame, seed=settings.random_seed, include_title=True, cluster=Tr
     tfidf = vectorizer.fit_transform(texts).tocsr()
     skill_names, skill_matrix = skill_matrix_of(frame)
     parts = {"vectorizer": vectorizer, "tfidf": tfidf, "skill_names": skill_names, "skill_matrix": skill_matrix}
+    # Group similar jobs with K-Means
     if cluster:
         svd, reduced = clustering.reduce(tfidf, seed)
         model, k_report = clustering.choose_k(reduced, seed)
@@ -51,7 +52,9 @@ def build_parts(frame, seed=settings.random_seed, include_title=True, cluster=Tr
     return parts
 
 
+# Holds all jobs with their ready-made matching data
 class JobIndex:
+    # Prepare lookup tables for fast matching
     def __init__(self, frame, parts, dataset_hash):
         self.frame, self.hash = frame, dataset_hash
         self.filter_rows = filter_rows(frame)
@@ -60,18 +63,23 @@ class JobIndex:
         self.skill_col = {name: i for i, name in enumerate(self.skill_names)}
         self.pos = {job_id: i for i, job_id in enumerate(frame.id)}
 
+    # Find the row number of a job by its id
     def row(self, job_id):
+        # Stop if the job does not exist
         if str(job_id) not in self.pos:
             raise not_found("Job")
         return self.pos[str(job_id)]
 
+    # Turn the user's skills into a 0/1 vector
     def candidate_vector(self, skills):
         vector = np.zeros(len(self.skill_names), dtype=np.float32)
         for skill in skills:
+            # Mark 1 for each skill the user has
             if skill in self.skill_col:
                 vector[self.skill_col[skill]] = 1.0
         return vector
 
+    # Short job texts for semantic matching
     def semantic_texts(self):
         return [f"{t}. {d[:1000]}" for t, d in zip(self.frame.title, self.frame.description)]
 
@@ -79,6 +87,7 @@ class JobIndex:
 _index = None
 
 
+# Create a fingerprint of the dataset and skill files
 def index_hash():
     digest = hashlib.sha1(settings.jobs_csv.read_bytes())
     digest.update(settings.skills_json.read_bytes())
@@ -89,9 +98,11 @@ def get_index(force=False):
     """Load the cached index, or build and save it when the dataset changed."""
     global _index
     current = index_hash()
+    # Load the index the first time or when the data changed
     if _index is None or _index.hash != current or force:
         frame = load_jobs(settings.jobs_csv)
         path = settings.artifacts_dir / f"index_{current}.joblib"
+        # Use the saved index file if it exists
         if path.exists() and not force:
             parts = joblib.load(path)
         else:
@@ -104,6 +115,7 @@ def get_index(force=False):
     return _index
 
 
+# Get the skills from the resume plus any extra skills
 def candidate_skills(text, extra=()):
     extractor = get_extractor()
     return list(dict.fromkeys([*extractor.names(text), *(extractor.canonical(s) for s in extra if s.strip())]))
@@ -111,18 +123,23 @@ def candidate_skills(text, extra=()):
 
 def score_all(index, text, skills, method="hybrid", extra=()):
     """Score every job. Returns arrays on a 0-1 scale plus the method that was really used."""
+    # Stop if the matching method is unknown
     if method not in METHODS:
         raise AppError(f"Unknown method. Choose one of: {', '.join(METHODS)}.", "INVALID_METHOD")
     full_text = f"{text} . {' '.join(extra)}" if extra else text
     similarity = cosine_scores(index.vectorizer.transform([full_text]), index.tfidf)
     coverage = skill_coverage(index.skill_matrix, index.n_required, index.candidate_vector(skills))
     used, note, sem = method, None, None
+    # Get scores based on meaning
     if method == "semantic":
         sem = semantic.scores(full_text, index.hash)
+        # Fall back to hybrid if the semantic model is missing
         if sem is None:
             used, note = "hybrid", f"Semantic model unavailable ({semantic.error}). Used skill-aware hybrid matching."
+    # Use text similarity only
     if used == "tfidf":
         final, weights = similarity, {"tfidf": 1.0}
+    # Combine 60% skill coverage and 40% text similarity
     elif used == "hybrid":
         final = scoring.hybrid_score(coverage, similarity, settings.w_skill, settings.w_tfidf)
         weights = {"skill_coverage": settings.w_skill, "tfidf": settings.w_tfidf}
@@ -134,6 +151,7 @@ def score_all(index, text, skills, method="hybrid", extra=()):
             "method_used": used, "note": note, "weights": weights}
 
 
+# Convert a 0-1 score to a percentage
 def _pct(value):
     return round(float(value) * 100, 2)
 
@@ -148,10 +166,13 @@ def job_result(index, i, skills, scores, full=True):
     coverage = 0.0 if no_required else float(scores["coverage"][i])
     sim, final = float(scores["similarity"][i]), float(scores["final"][i])
     weights = scores["weights"]
+    # Explain the TF-IDF score
     if scores["method_used"] == "tfidf":
         formula = f"Final = TF-IDF cosine similarity = {_pct(final)}%."
+    # Explain the score of a job without listed skills
     elif no_required:
         formula = f"This posting lists no detectable skills, so the score uses text similarity only = {_pct(final)}%."
+    # Explain the hybrid score
     elif scores["method_used"] == "hybrid":
         formula = (f"Final = {weights['skill_coverage']:.2f} x {_pct(coverage)} + "
                    f"{weights['tfidf']:.2f} x {_pct(sim)} = {_pct(final)}%.")
@@ -170,8 +191,10 @@ def job_result(index, i, skills, scores, full=True):
               "similarity_pct": _pct(sim), "coverage_pct": _pct(coverage), "match_pct": _pct(final),
               "cluster": int(index.labels[i]), "no_required_skills": no_required,
               "method": scores["method_used"], "explanation": explanation}
+    # Add the semantic score if it is available
     if scores["semantic"] is not None:
         result["semantic_pct"] = _pct(scores["semantic"][i])
+    # Add the full job details
     if full:
         result.update(description=row.description, application_url=row.application_url,
                       salary_min=row.salary_min, salary_max=row.salary_max, currency=row.currency,
@@ -179,6 +202,7 @@ def job_result(index, i, skills, scores, full=True):
     return result
 
 
+# Mark which jobs pass the user's filters
 def _filter_mask(index, filters):
     return dataset_mask(index, filters)
 
@@ -193,6 +217,7 @@ def shortlist(scores, allowed, pool):
     TF-IDF and the embedding shortlists."""
     keep = np.zeros(len(allowed), dtype=bool)
     for signal in (scores["similarity"], scores["semantic"]):
+        # Keep the jobs with the highest score in this signal
         if signal is not None:
             keep[top_k(np.where(allowed, signal, -1.0), pool)] = True
     return keep & allowed
@@ -203,6 +228,7 @@ def score_custom(text, skills, roles, method="hybrid"):
 
     The fitted vectorizer is reused, so nothing is re-trained. A skill that is not in the
     dictionary is matched by a whole-word search in the resume text."""
+    # No custom jobs to score
     if not roles:
         return []
     index, extractor, have = get_index(), get_extractor(), set(skills)
@@ -213,6 +239,7 @@ def score_custom(text, skills, roles, method="hybrid"):
         for raw in dict.fromkeys(s.strip() for s in role.skills if s.strip()):
             hit = extractor.forms.get(_key(TOKEN.findall(raw)))
             name = hit[0] if hit else raw
+            # Skip a skill that was already added
             if any(previous.casefold() == name.casefold() for previous in required):
                 continue
             found = name in have if hit else bool(re.search(rf"(?<!\w){re.escape(raw)}(?!\w)", text, re.I))
@@ -240,6 +267,7 @@ def score_custom(text, skills, roles, method="hybrid"):
 def recommend(text, method="hybrid", top_n=25, extra_skills=(), filters=None, skills=None, include_ids=()):
     """Rank jobs for a resume. `skills` overrides extraction (used when the frontend edits skills).
     `include_ids` are returned even when they are outside the top N (bookmarked / tracked jobs)."""
+    # Stop if the resume is empty
     if not text or not text.strip():
         raise AppError("Enter resume text first.", "EMPTY_TEXT")
     started = time.perf_counter()
@@ -251,6 +279,7 @@ def recommend(text, method="hybrid", top_n=25, extra_skills=(), filters=None, sk
     candidate_jobs = int(eligible.sum())
     strategy = "All jobs are ranked by the final match."
     pool = settings.candidate_pool
+    # Shortlist the most similar jobs before the final ranking
     if scores["method_used"] != "tfidf" and 0 < pool < allowed.sum() and scores["similarity"].max() > 0:
         allowed = shortlist(scores, allowed, pool)
         strategy = (f"Two stages: the {pool} most text-similar jobs are shortlisted, "
@@ -289,6 +318,7 @@ def simulate(text, job_id, add_skills, method="hybrid"):
     extractor = get_extractor()
     added = [s for s in dict.fromkeys(extractor.canonical(a) for a in add_skills if a.strip()) if s not in current]
 
+    # Score the job with some extra skills added
     def run(extra):
         return job_result(index, i, [*current, *extra], score_all(index, text, [*current, *extra], method, extra), full=False)
 

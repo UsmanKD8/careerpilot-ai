@@ -11,14 +11,17 @@ from app.services.job_matcher import get_index
 from app.services.skill_extractor import get_extractor
 
 
+# Count the rows that match a condition
 def _count(db, model, *where):
     return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
 
 
+# Get the most recently updated resume
 def _latest_resume(db):
     return db.scalar(select(Resume).where(Resume.user_id == USER_ID).order_by(Resume.updated_at.desc()))
 
 
+# Collect the numbers for the dashboard
 def dashboard(db):
     latest = db.scalar(select(AnalysisResult).join(Resume).where(Resume.user_id == USER_ID)
                        .order_by(AnalysisResult.created_at.desc()))
@@ -40,6 +43,7 @@ def skills(db, category=None, top=20):
     """Market demand per skill (share of postings that require it) and how the saved resume compares."""
     index = get_index()
     mask = np.ones(len(index.frame), dtype=bool)
+    # Count only jobs of the selected category
     if category:
         mask = (index.frame.category.fillna("").str.lower() == category.lower()).to_numpy()
     jobs = int(mask.sum())
@@ -57,6 +61,7 @@ def skills(db, category=None, top=20):
             "note": None if resume else "Save a resume to compare your skills with market demand."}
 
 
+# Count applications by status
 def applications(db):
     rows = dict(db.execute(select(Application.status, func.count()).where(Application.user_id == USER_ID)
                            .group_by(Application.status)).all())

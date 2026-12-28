@@ -34,8 +34,10 @@ def analyze_resume(body: AnalyzeIn, db: Session = Depends(get_db)):
         job["matches_filters"] = matches_job(job, filters)
         job["is_recommendation"] = job["matches_filters"]
     report["candidate_custom_jobs"] = sum(job["matches_filters"] for job in extra)
+    # Merge custom and pinned jobs into the list, best match first
     if extra or len(report["jobs"]) > body.top_n:
         report["jobs"] = sorted([*extra, *report["jobs"]], key=lambda job: -job["match_pct"])
+    # Save the result to history only when a saved resume was analyzed
     if body.resume_id is not None and not (body.text and body.text.strip()):
         get_or_404(db, Resume, body.resume_id, "Resume")
         top = next((j for j in report["jobs"] if j["is_recommendation"]), {})

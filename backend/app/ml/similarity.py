@@ -26,6 +26,7 @@ def skill_coverage(skill_matrix, n_required, candidate_vector):
 def top_k(scores, k):
     """Indices of the k highest scores, best first (argpartition avoids a full sort)."""
     k = min(k, len(scores))
+    # Nothing was requested, so return an empty list
     if k <= 0:
         return np.array([], dtype=int)
     part = np.argpartition(-scores, k - 1)[:k]

@@ -2,21 +2,27 @@ import { useState } from "react";
 import { Globe2, MapPin, Search, SlidersHorizontal, Check, X } from "lucide-react";
 import type { Facets, JobPreferences } from "./api";
 
+// Describe the preferences in one short line
 export function preferenceLabel(p: JobPreferences) {
   return [p.country || "Worldwide archive", p.location, p.title, p.category, p.experience_level, p.employment_type, p.remote === true ? "Remote only" : p.remote === false ? "Explicitly non-remote" : ""].filter(Boolean).join(" · ");
 }
 const locations = ["Pakistan", "United States", "United Kingdom", "Canada", "United Arab Emirates", "Saudi Arabia", "Germany", "Australia", "India", "Singapore"];
+// Turn a code into readable text
 const pretty = (s:string) => s.replaceAll("_", " ").replace(/(^|\s|-)\w/g, c => c.toUpperCase());
+// A dropdown that shows a count for each option
 function FacetSelect({label, value, options, onChange}: {label:string;value?:string;options:{value:string;count:number}[];onChange:(s:string)=>void}) {
   return <label>{label}<select value={value || ""} onChange={e=>onChange(e.target.value)}><option value="">Any</option>{value && !options.some(o=>o.value===value) && <option value={value}>{pretty(value)}</option>}{options.map(o=><option key={o.value} value={o.value}>{pretty(o.value)} ({o.count.toLocaleString()})</option>)}</select></label>
 }
+// The job preferences form
 export function Preferences({value, onApply, facets, first=false}: {value: JobPreferences;onApply:(v:JobPreferences)=>void;facets?:Facets;first?:boolean}) {
   const [draft, setDraft] = useState(value), [advanced, setAdvanced] = useState(false);
+  // Update one preference
   const set = (key:keyof JobPreferences, val:string|boolean|undefined) => setDraft(old=>({...old,[key]:val}));
   const countryOptions=Array.from(new Set([...locations,...(facets?.countries.map(o=>o.value)||[])])).sort();
   const enteredCountry=draft.country?.trim().toLowerCase()||"";
   const canonical=({"us":"united states","usa":"united states","u.s.":"united states","uk":"united kingdom","uae":"united arab emirates"} as Record<string,string>)[enteredCountry]||enteredCountry;
   const known=facets?.countries.find(c=>c.value.toLowerCase()===canonical);
+  // Remove empty values before saving
   const normalize = (draft:JobPreferences) => Object.fromEntries(Object.entries(draft).map(([key,val])=>[key,typeof val==="string"?val.trim():val]).filter(([,value])=>value!=="" && value!==undefined)) as JobPreferences;
   const changed=JSON.stringify(normalize(draft))!==JSON.stringify(normalize(value));
   return <section className="preferences-card">

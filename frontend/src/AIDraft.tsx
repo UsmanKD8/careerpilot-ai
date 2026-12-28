@@ -3,7 +3,9 @@ import { json, request, sample, type Entry, type Profile, type Status } from "./
 
 type Row = Omit<Entry, "id">;
 type Draft = { title: string; summary: string; skills: string[]; experience: Row[]; education: Row[]; projects: Row[] };
+// Give every row its own id
 const withIds = (rows: Row[]): Entry[] => rows.map(row => ({ id: crypto.randomUUID(), ...row }));
+// Convert the rows to plain text
 const asText = (rows: Row[]) => rows.map(r =>
   [[r.title, r.subtitle, r.date].filter(Boolean).join(" | "), r.description].filter(Boolean).join("\n")).join("\n\n");
 
@@ -14,11 +16,15 @@ export function AIDraft({ data, hasContent, apply }: { data: Profile; hasContent
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  // Ask the server whether Gemini is available
   useEffect(() => {
     request<Status>("status").then(s => setReady(!!s.generative_ai?.configured)).catch(() => {});
   }, []);
+  // Hide this box if AI is not set up
   if (!ready) return null;
+  // Send the notes to the server and fill in the CV
   const write = async () => {
+    // Ask before replacing the current CV
     if (hasContent && !confirm("Replace the current CV content with an AI draft? Your own contact details are kept.")) return;
     setBusy(true);
     setMessage("");

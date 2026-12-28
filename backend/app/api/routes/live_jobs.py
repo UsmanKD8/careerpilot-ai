@@ -7,6 +7,7 @@ from app.services.live_jobs import search
 router = APIRouter(prefix="/api/live-jobs", tags=["Live Discovery"])
 
 
+# Allowed input fields for a live job search
 class LiveSearchIn(BaseModel):
     title: str = Field("", max_length=120)
     country: str = Field("", max_length=100)
@@ -19,6 +20,7 @@ class LiveSearchIn(BaseModel):
     text: str | None = Field(None, max_length=200000)
 
 
+# Search live jobs from all online sources
 @router.post("/search", summary="Search public remote employment and contract feeds")
 def live_search(body: LiveSearchIn):
     return search(**body.model_dump())

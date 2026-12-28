@@ -13,6 +13,7 @@ from app.utils.exceptions import not_found
 router = APIRouter(prefix="/api/roadmap", tags=["Roadmap"])
 
 
+# Convert a roadmap to JSON with its progress
 def _view(roadmap):
     done = sum(m.completed for m in roadmap.milestones)
     hours_done = sum(m.effort_hours for m in roadmap.milestones if m.completed)
@@ -23,14 +24,17 @@ def _view(roadmap):
                          "hours_completed": round(hours_done, 1)}}
 
 
+# Create a learning roadmap from missing skills
 @router.post("/generate", summary="Generate a roadmap from the user's missing skills and target role")
 def generate(body: RoadmapIn, db: Session = Depends(get_db)):
     text = "" if (body.skills and not (body.text or body.resume_id)) else resume_text(db, body)
     target_role, missing = body.target_role, body.missing_skills
+    # Find the missing skills of the selected job
     if body.job_id and not missing:                       # roadmap for one selected job
         gap = skill_gap(text, body.job_id, skills=body.skills)
         target_role, missing = target_role or gap["category"], gap["missing_skills"]
     plan = generate_roadmap(text or " ".join(body.skills or []), target_role, body.skills, missing, body.max_skills)
+    # Return the plan without saving it
     if not body.save:
         return {"id": None, **plan}
     milestones = plan.pop("milestones")
@@ -45,6 +49,7 @@ def generate(body: RoadmapIn, db: Session = Depends(get_db)):
 @router.patch("/milestones/{milestone_id}", summary="Mark a milestone complete / incomplete")
 def update_milestone(milestone_id: int, body: MilestonePatch, db: Session = Depends(get_db)):
     milestone = db.get(LearningMilestone, milestone_id)
+    # Stop if the milestone does not exist
     if milestone is None:
         raise not_found("Milestone")
     milestone.completed = body.completed
@@ -53,6 +58,7 @@ def update_milestone(milestone_id: int, body: MilestonePatch, db: Session = Depe
     return {"milestone": to_dict(milestone), "progress": _view(milestone.roadmap)["progress"]}
 
 
+# Return one saved roadmap with progress
 @router.get("/{roadmap_id}", summary="A saved roadmap with progress")
 def get_roadmap(roadmap_id: int, db: Session = Depends(get_db)):
     return _view(get_or_404(db, LearningRoadmap, roadmap_id, "Roadmap"))

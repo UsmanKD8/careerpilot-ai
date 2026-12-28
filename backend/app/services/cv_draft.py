@@ -33,6 +33,7 @@ NOTES:
 """
 
 
+# Get all numbers found in a text
 def _numbers(text):
     return set(re.findall(r"\d+", text))
 
@@ -43,10 +44,12 @@ def _supported(text, known):
                      if line.strip() and _numbers(line) <= known)
 
 
+# Check that the user really mentioned this skill
 def _mentioned(skill, notes):
     return re.search(rf"(?<!\w){re.escape(skill.strip())}(?!\w)", notes, re.I) is not None
 
 
+# Remove anything the AI added that is not in the notes
 def clean(raw, notes):
     known = _numbers(notes)
     draft = {"title": _supported(raw.get("title"), known)}
@@ -61,9 +64,12 @@ def clean(raw, notes):
     return draft
 
 
+# Create a CV draft from user notes with Gemini
 def draft_cv(notes, consent):
+    # Stop if the user did not give consent
     if not consent:
         raise AppError("Please agree to send your notes to Google Gemini first.", "CONSENT_REQUIRED")
+    # Stop if the API key is not set
     if not settings.gemini_api_key:
         raise AppError("AI drafting is not set up on this server yet.", "AI_NOT_CONFIGURED", 503)
     # "2024-2028" looks like a phone number to strip_identifiers, so spell year ranges out first.
@@ -74,6 +80,7 @@ def draft_cv(notes, consent):
                               json={"contents": [{"parts": [{"text": PROMPT + notes}]}],
                                     "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json",
                                                          "responseSchema": SCHEMA}})
+        # The free Gemini limit was reached
         if response.status_code == 429:
             raise AppError("The free AI limit was reached. Please try again later.", "AI_LIMIT", 503)
         response.raise_for_status()

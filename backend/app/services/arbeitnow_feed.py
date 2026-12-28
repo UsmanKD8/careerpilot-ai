@@ -40,7 +40,9 @@ TYPES = {
 }
 
 
+# Find the job type from the listed types
 def _job_type(types):
+    # Ignore invalid data
     if not isinstance(types, list):
         return None
     values = {TYPES.get(normalized(value)) for value in types}
@@ -49,7 +51,9 @@ def _job_type(types):
     return next(iter(values)) if len(values) == 1 else None
 
 
+# Convert a Unix time to a standard date
 def _timestamp(value):
+    # Ignore a value that is not a number
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return None
     try:
@@ -58,26 +62,34 @@ def _timestamp(value):
         return None
 
 
+# Convert one Arbeitnow job to our format
 def _job(row, region, now):
+    # Skip an invalid item
     if not isinstance(row, dict):
         return None
     slug = _clean(row.get("slug"), 250)
     url = _https(row.get("url"))
+    # Skip a job without an id or link
     if not slug or not url:
         return None
     location = _clean(row.get("location"))
     country = posting_country(location)
+    # Recognize German cities
     if not country and region == "EU" and normalized(location) in DE_CITIES:
         country = "Germany"
+    # Recognize UK cities
     if not country and region == "UK" and normalized(location) in UK_CITIES:
         country = "United Kingdom"
     meta_types = row.get("job_types")
     job_type = _job_type(meta_types)
     level_hint = ""
+    # Read the level from the job types
     if isinstance(meta_types, list):
         words = {normalized(v) for v in meta_types}
+        # Entry-level job
         if words & {"berufseinstieg", "junior", "entry level", "entry-level"}:
             level_hint = "entry"
+        # Internship
         elif words & {"praktikum", "internship"}:
             level_hint = "internship"
     remote = row.get("remote") if isinstance(row.get("remote"), bool) else None
@@ -92,6 +104,7 @@ def _job(row, region, now):
     return job
 
 
+# Get jobs from Arbeitnow
 def fetch_arbeitnow(title="", country="", kind="employment", employment_type=None,
                      experience_level=None, remote=None):
     now = datetime.now(timezone.utc)
@@ -102,6 +115,7 @@ def fetch_arbeitnow(title="", country="", kind="employment", employment_type=Non
     for region, endpoint in (("EU", EU_URL), ("UK", UK_URL)):
         try:
             payload = _read_json(endpoint, {"page": 1}, 6)
+            # Stop if the answer has the wrong format
             if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
                 raise ValueError("Invalid feed format")
             rows = payload["data"]
@@ -110,6 +124,7 @@ def fetch_arbeitnow(title="", country="", kind="employment", employment_type=Non
             status["fetched_count"] += min(len(rows), MAX_ITEMS)
             for row in rows[:MAX_ITEMS]:
                 job = _job(row, region, now)
+                # Add the job if it is new and matches the search
                 if job and job["source_url"] not in seen and _matches(job, title, _country(country), kind, employment_type, experience_level, remote):
                     seen.add(job["source_url"])
                     jobs.append(job)

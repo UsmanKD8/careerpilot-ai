@@ -1,3 +1,4 @@
+// Draw one hot-air balloon
 function Balloon({ x, y, s }: { x: number; y: number; s: number }) {
   return (
     <g transform={"translate(" + x + " " + y + ") scale(" + s + ")"}>
@@ -26,6 +27,7 @@ function Balloon({ x, y, s }: { x: number; y: number; s: number }) {
     </g>
   );
 }
+// Draw the sky background
 export function Sky() {
   return (
     <svg

@@ -49,6 +49,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_headers=["Content-Type", "X-Filename"])
 
 
+# Log each request with its status and time taken
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     began = time.perf_counter()
@@ -58,15 +59,18 @@ async def log_requests(request: Request, call_next):
     return response
 
 
+# Build one standard JSON error response
 def _error(status, message, code, **extra):
     return JSONResponse(status_code=status, content={"error": message, "code": code, "detail": message, **extra})   # detail: what the React frontend reads
 
 
+# Handle errors raised on purpose by the app
 @app.exception_handler(AppError)
 async def app_error(_, error: AppError):
     return _error(error.status, error.message, error.code)
 
 
+# Handle invalid user input
 @app.exception_handler(RequestValidationError)
 async def validation_error(_, error: RequestValidationError):
     details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in error.errors()]
@@ -75,23 +79,27 @@ async def validation_error(_, error: RequestValidationError):
                   "VALIDATION_ERROR", details=details)
 
 
+# Handle HTTP errors such as 404 Not Found
 @app.exception_handler(HTTPException)
 async def http_error(_, error: HTTPException):
     code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(error.status_code, f"HTTP_{error.status_code}")
     return _error(error.status_code, str(error.detail), code)
 
 
+# Handle unexpected errors without showing details to the user
 @app.exception_handler(Exception)
 async def unexpected_error(_, error: Exception):
     logger.exception("Unhandled error: %s", type(error).__name__)
     return _error(500, "Something went wrong on the server.", "INTERNAL_ERROR")
 
 
+# Simple check that the server is running
 @app.get("/api/health", tags=["Core"])
 def health():
     return {"status": "ok"}
 
 
+# Show what is loaded: dataset, index and AI features
 @app.get("/api/status", tags=["Core"], summary="What is loaded: dataset, index, optional AI features")
 def status():
     index = get_index()

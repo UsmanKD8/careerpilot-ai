@@ -30,10 +30,12 @@ _TYPES = {"full_time": "full_time", "part_time": "part_time", "contract": "contr
           "freelance": "contract", "internship": "internship"}
 
 
+# Download the Remotive feed, or reuse the recent copy
 def _feed():
     global _snapshot
     with _lock:
         t = time.monotonic()
+        # The saved copy is still fresh
         if _snapshot and t - _snapshot[0] < TTL:
             created, raw, fetched, error, truncated = _snapshot
             return raw, fetched, error, truncated, int(t - created)
@@ -53,10 +55,13 @@ def _feed():
 def _locations(value):
     """Match explicit candidate countries only; region/specific-timezone labels remain descriptive."""
     label = clean(value, 300)
+    # No location was given
     if not label:
         return []
+    # Open worldwide
     if normalized(label) in ("worldwide", "anywhere in the world", "work from anywhere"):
         return ["Worldwide"]
+    # Do not guess when some places are excluded
     if re.search(r"\b(?:except|excluding|other than|not eligible|not available|outside)\b", label, re.I):
         return []   # do not expand/guess exclusions
     countries = []
@@ -65,15 +70,19 @@ def _locations(value):
         if "(" in part or re.search(r"time\s*zones?|\btime\b|\bbased\b", part, re.I):
             continue
         country = posting_country(part.strip())
+        # Add each country only once
         if country and country not in countries:
             countries.append(country)
     return countries
 
 
+# Convert the publish date to a standard format
 def _published(value):
     aware = stamp(value)
+    # The date already has a timezone
     if aware:
         return aware
+    # Read a date without a timezone
     if isinstance(value, str):
         try:
             # Remotive commonly returns naive ISO timestamps. Keep the supplied date,
@@ -84,11 +93,13 @@ def _published(value):
     return None
 
 
+# Read the salary range from text
 def _salary(value):
     raw = clean(value, 200)
     # Dollar symbol alone is ambiguous (USD/CAD/AUD/etc.). Preserve display text.
     c = re.search(r"\b(USD|EUR|GBP|CAD|AUD|PKR|INR)\b", raw, re.I)
     currency = c.group(1).upper() if c else "EUR" if "€" in raw else "GBP" if "£" in raw else None
+    # Skip unclear salaries or a missing currency
     if not currency or re.search(r"\b(?:OTE|up to|from|minimum|maximum)\b", raw, re.I):
         return None, None, None, None, raw
     # Parse only an explicit single value or range with standard decimal/thousand separators.
@@ -96,6 +107,7 @@ def _salary(value):
     found = re.match(r"^(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*([kK])?"
                      r"(?:\s*(?:-|–|—|to)\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*([kK])?)?"
                      r"\s*(.*)$", stripped)
+    # The salary text could not be read
     if not found:
         return None, None, None, None, raw
     left, left_decimal, left_k, right, right_decimal, right_k, suffix = found.groups()
@@ -104,44 +116,56 @@ def _salary(value):
                "/month": "month", "per month": "month", "monthly": "month",
                "/year": "year", "per year": "year", "yearly": "year", "annually": "year",
                "annual": "year", "per project": "project", "/project": "project"}
+    # The pay period is unknown
     if suffix not in periods:
         return None, None, None, None, raw
     amount = lambda n, dec, k: float(n.replace(",", "") + (dec or "")) * (1000 if k else 1)
     minimum = amount(left, left_decimal, left_k)
     maximum = amount(right, right_decimal, right_k) if right else minimum
+    # The salary range is not sensible
     if not 0 < minimum <= maximum <= 100_000_000:
         return None, None, None, None, raw
     return minimum, maximum, currency, periods[suffix], raw
 
 
+# Convert one Remotive job to our format
 def _row(raw, title, country, kind, employment_type, experience_level):
+    # Skip an invalid item
     if not isinstance(raw, dict):
         return None
     key, source_type = raw.get("id"), raw.get("job_type")
+    # Skip a job without a valid id or type
     if not isinstance(key, int) or isinstance(key, bool) or key <= 0 or not isinstance(source_type, str):
         return None
     job_type = _TYPES.get(source_type)
     # Unknown type cannot confidently be placed into the employment/freelance split.
     if not job_type or (kind == "freelance" and job_type != "contract"):
         return None
+    # Skip contract jobs in an employment search
     if kind == "employment" and job_type == "contract" and employment_type != "contract":
         return None
+    # Skip a job of another type
     if employment_type and employment_type != job_type:
         return None
+    # Remotive gives no experience level, so skip
     if experience_level:   # API does not supply seniority
         return None
     name, company = clean(raw.get("title"), 200), clean(raw.get("company_name"), 200)
     url = https_url(raw.get("url"), "remotive.com")
+    # Skip an incomplete job
     if not name or not company or not url or not urlsplit(url).path.startswith("/remote-jobs/"):
         return None
+    # Skip a title that does not match
     if title and not title_matches(name, title):
         return None
     location = clean(raw.get("candidate_required_location"), 300)
     countries = _locations(location)
     wanted = normalized(canonical_country(country))
+    # Skip a job not open to the selected country
     if wanted and "Worldwide" not in countries and not any(normalized(c) == wanted for c in countries):
         return None
     description = strip_identifiers(plain(raw.get("description"))).strip()
+    # Skip a job without a description
     if not description:
         return None
     minimum, maximum, currency, period, salary_text = _salary(raw.get("salary"))
@@ -152,10 +176,13 @@ def _row(raw, title, country, kind, employment_type, experience_level):
     return row
 
 
+# Get jobs from Remotive
 def fetch_remotive(title, country, kind, employment_type=None, experience_level=None):
+    # Skip Remotive for filters it does not support
     if experience_level or (employment_type and employment_type not in set(_TYPES.values())):
         return [], status(NAME, DOC, "not_applicable",
                           message="The public Remotive feed has no explicit seniority field or requested type.")
+    # Freelance search works only with contract jobs
     if kind == "freelance" and employment_type and employment_type != "contract":
         return [], status(NAME, DOC, "not_applicable", message="Freelance results require explicit contract/freelance type.")
     raw, fetched, error, truncated, age = _feed()

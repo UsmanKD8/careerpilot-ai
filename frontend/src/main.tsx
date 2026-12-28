@@ -77,12 +77,15 @@ const icons = [
   Send,
   ListChecks,
 ];
+// Create the link of a page
 const url = (i: number) => "#" + pages[i].toLowerCase().replace(" ", "-");
+// Find the current page from the address bar
 const route = () =>
   Math.max(
     0,
     pages.findIndex((_, i) => url(i) === location.hash),
   );
+// Store a value in the browser so it stays after a reload
 function useLocal<T>(key: string, initial: T) {
   const [value, set] = useState<T>(() => {
     try {
@@ -91,6 +94,7 @@ function useLocal<T>(key: string, initial: T) {
       return initial;
     }
   });
+  // Save the value whenever it changes
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -100,6 +104,7 @@ function useLocal<T>(key: string, initial: T) {
   }, [value, key]);
   return [value, set] as const;
 }
+// Show a logo for a job
 function Logo({ id }: { id: string }) {
   return (
     <span
@@ -114,6 +119,7 @@ function Logo({ id }: { id: string }) {
     </span>
   );
 }
+// Show the CV score as a gauge
 function Gauge({ score }: { score: number }) {
   return (
     <div className="gauge">
@@ -144,6 +150,7 @@ function Gauge({ score }: { score: number }) {
     </div>
   );
 }
+// The CV analyzer screen
 function Analyzer({
   cv,
   source,
@@ -163,12 +170,15 @@ function Analyzer({
     name = source?.name ?? "Current CV";
   const [busy, load] = useState(false),
     [error, warn] = useState("");
+  // Read the uploaded CV file
   async function open(file: File) {
+    // Ignore a new file while one is loading
     if (busy) return;
     load(true);
     warn("");
     try {
       const t = await extract(file);
+      // Show an error if the file has no text
       if (!t.trim()) throw Error("No readable text. Try a text-based PDF.");
       setSource({ text: t, name: file.name });
     } catch (e) {
@@ -198,6 +208,7 @@ function Analyzer({
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
+            // Open the dropped file
             if (e.dataTransfer.files.length) open(e.dataTransfer.files[0]);
           }}
         >
@@ -211,6 +222,7 @@ function Analyzer({
             disabled={busy}
             onChange={(e) => {
               const f = e.target.files?.[0];
+              // Open the selected file
               if (f) open(f);
               e.target.value = "";
             }}
@@ -293,12 +305,14 @@ const fields = {
 };
 const keys = Object.keys(fields) as (keyof typeof fields)[];
 const blankProfile: Profile = {name:"",title:"",email:"",location:"",summary:"",skills:"",experience:"",education:"",projects:""};
+// Split the skills text into a list
 function splitSkills(s: string) {
   return s
     .split(/[,;\n]/)
     .map((x) => x.trim())
     .filter(Boolean);
 }
+// Add new skills without repeating any
 function mergeSkills(s: string, more: string[]) {
   return [
     ...new Map(
@@ -310,10 +324,12 @@ const stages = ["Applied", "Interview", "Offer", "Closed"];
 type Records = Record<string, { stage: string; note: string; date: string }>;
 type Source = { name: string; text: string };
 type State = { saved: string[]; custom: Job[]; records: Records };
+// Load the workspace before opening the app
 function Boot() {
   const [initial, set] = useState<State>(),
     [dataset, describe] = useState<Status["dataset"]>(),
     [failed, fail] = useState(false);
+  // Get the saved workspace and server status once
   useEffect(() => {
     request<State>("workspace")
       .then(set)
@@ -322,6 +338,7 @@ function Boot() {
       .then((s) => describe(s.dataset))
       .catch(() => {}); // optional: only used for labels
   }, []);
+  // Show a loading or error message until the data is ready
   if (!initial)
     return (
       <main className="p-8">
@@ -336,6 +353,7 @@ function Boot() {
     );
   return <App initial={initial} dataset={dataset} />;
 }
+// The main app with all pages
 function App({
   initial,
   dataset,
@@ -350,13 +368,17 @@ function App({
   const [source, setSource] = useState<Source | null>(null);
   const [metadata,setMetadata]=useState<Ranked[]>([]);
   const [missingWorkspaceIds,setMissingWorkspaceIds]=useState<string[]>([]);
+  // Load the details of saved jobs
   const loadMetadata=()=>request<WorkspaceMetadata>("workspace/jobs").then(meta=>{setMetadata(metadataRows(meta));setMissingWorkspaceIds(meta.missing_ids)}).catch(()=>{});
+  // Load the saved job details once at the start
   useEffect(()=>{loadMetadata()},[]);
   const queue = useRef(Promise.resolve()),
     firstRender = useRef(true);
   const [sync, notify] = useState(""),
     [retrySave, again] = useState(0);
+  // Save the workspace whenever it changes
   useEffect(() => {
+    // Do not save on the first load
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -371,16 +393,19 @@ function App({
         }),
       )
       .then(() => {
+        // Clear the saving message
         if (active) notify("");
         return loadMetadata();
       })
       .catch(() => {
+        // Show that saving failed
         if (active) notify("Save failed");
       });
     return () => {
       active = false;
     };
   }, [custom, saved, records, retrySave]);
+  // Replace the old example CV with the new one
   useEffect(() => { if (isOldSample(data)) edit(sample); }, []);
   const [page, go] = useState(route),
     [open, toggle] = useState(false),
@@ -397,8 +422,11 @@ function App({
   const [facets, setFacets] = useState<Facets>();
   const [facetsError,setFacetsError] = useState("");
   const [showPrefs, togglePrefs] = useState(false);
+  // Load the options for the filter menus
   const loadFacets = () => request<Facets>("jobs/facets").then(setFacets).catch(e=>setFacetsError(e.message));
+  // Load the filter options once at the start
   useEffect(()=>{loadFacets()},[]);
+  // Save the new preferences and reset the filters
   function applyPreferences(next:JobPreferences) {
     setPreferences(next); configured(true); search(""); filter("All locations"); limit(false);
   }
@@ -410,7 +438,9 @@ function App({
     [sort, order] = useState("Best match"),
     [step, change] = useState(0),
     [strong, limit] = useState(false);
+  // Listen for page changes and keyboard shortcuts
   useEffect(() => {
+    // Reset the screen when the page changes
     function navigate() {
       go(route());
       toggle(false);
@@ -422,12 +452,15 @@ function App({
       pending.current = "All";
       window.scrollTo(0, 0);
     }
+    // Handle keyboard shortcuts
     function shortcut(e: KeyboardEvent) {
+      // Ctrl+K opens the search
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         type("");
         show("search");
       }
+      // Escape closes the menu
       if (e.key === "Escape") toggle(false);
     }
     window.addEventListener("hashchange", navigate);
@@ -468,10 +501,14 @@ function App({
       count: eligible.filter((j) => j.missing.includes(skill)).length,
     }))
     .sort((a, b) => b.count - a.count);
+  // Add or remove a bookmark
   const bookmark = (id: string) =>
     save(old=>old.includes(id) ? old.filter((s) => s !== id) : [...old, id]);
+  // Save a copy of a live job in the workspace
   function snapshotLive(j:LiveJob) {
+    // Stop if the job id is not valid
     if(!j.id.startsWith("custom-live-")) {alert("Could not preserve the listing: provider ID format is invalid.");return false}
+    // Stop at the limit of 100 saved listings
     if(!custom.some(c=>c.id===j.id) && custom.length>=100){alert("You have reached the 100 saved/imported listing limit. Remove an old imported listing before adding another.");return false}
     const snapshot:Job={id:j.id,title:j.title.slice(0,200),company:(j.company||"").slice(0,200),location:(j.location||"").slice(0,300),description:(j.description||"").slice(0,16000),
       skills:(j.required||[]).slice(0,150),country:j.country||undefined,remote:j.remote??undefined,experience_level:j.experience_level||undefined,employment_type:j.employment_type||undefined,
@@ -480,12 +517,17 @@ function App({
     modify(old=>[snapshot,...old.filter(c=>c.id!==snapshot.id)]);
     return true;
   }
+  // Save or remove a live job
   function saveLive(j:LiveJob){if(saved.includes(j.id)){bookmark(j.id);return}if(snapshotLive(j))save(old=>old.includes(j.id)?old:[...old,j.id]);}
+  // Open the skill gap page for a live job
   function compareLive(j:LiveJob){if(!active.trim()){alert("Build or upload a CV before opening the skill-gap analysis.");return}if(snapshotLive(j)){select(j.id);location.hash=url(4);}}
+  // Mark a live job as applied
   function trackLive(j:LiveJob){if(!records[j.id]&&!confirm("Mark this listing as applied? CareerPilot tracks your own activity only and does not submit applications."))return false;if(!snapshotLive(j))return false;record(old=>old[j.id]?old:{...old,[j.id]:{stage:"Applied",note:"",date:""}});stage("All");location.hash=url(8);return true;}
+  // Allow only safe web links
   const publicUrl=(raw?:string|null)=>{try{const u=new URL(raw||"");return ["https:","http:"].includes(u.protocol)&&!u.username&&!u.password?raw||undefined:undefined}catch{return undefined}};
   const tracked = allJobs.filter((j) => records[j.id]),
     interviews = tracked.filter((j) => records[j.id].stage === "Interview");
+  // Check whether a job matches the search text
   const matches = (j: (typeof list)[number], q: string) =>
     [j.title, j.company, j.location, ...j.skills]
       .join(" ")
@@ -498,8 +540,10 @@ function App({
       matches(j, query) &&
       (!strong || j.score >= 60),
   );
+  // Sort the jobs by title
   if (sort === "Title A–Z")
     filtered.sort((a, b) => a.title.localeCompare(b.title));
+  // Show a list of jobs
   const jobList = (items: typeof list) => (
     <div>
       {items.map((j) => (
@@ -563,6 +607,7 @@ function App({
         .toUpperCase() || "?"}
     </a>
   );
+  // Show one menu link
   const nav = (i: number) => {
     const Icon = icons[i];
     return (
@@ -631,6 +676,7 @@ function App({
       </div>
     </div>
   );
+  // Show input boxes for some CV fields
   const editor = (subset: (keyof typeof fields)[]) => (
     <div className="inputs">
       {subset.map((k) => {
@@ -649,6 +695,7 @@ function App({
       })}
     </div>
   );
+  // Open the CV section that needs the most improvement
   const nextStep = () => {
     setSource(null);
     // Open the builder tab that belongs to the weakest check (the first suggestion comes from it).
@@ -677,6 +724,7 @@ function App({
       <kbd>Ctrl K</kbd>
     </button>
   );
+  // Update the tracking details of a job
   function update(id: string, patch: Partial<Records[string]>) {
     record({
       ...records,
@@ -828,6 +876,7 @@ function App({
                       key={n}
                       href={url(i)}
                       onClick={() => {
+                        // Show only interviews when this card is clicked
                         if (n === 3) pending.current = "Interview";
                       }}
                     >
@@ -952,6 +1001,7 @@ function App({
               report={report}
               status={status}
               apply={(skills) => {
+                // Ask before adding the detected skills
                 if(!confirm("Only add skills you personally have. Add the detected skills to your editable CV?")) return;
                 setSource(null);
                 edit({ ...data, skills: mergeSkills(data.skills, skills) });
@@ -1112,6 +1162,7 @@ function App({
                 <button
                   className="link"
                   onClick={() => {
+                    // Ask before resetting everything to demo data
                     if (
                       confirm(
                         "Replace your CV, saved jobs, learning progress and applications with demo data?",
@@ -1129,6 +1180,7 @@ function App({
                       setLiveSummary(null);
                       configured(false);
                       for (const key of Object.keys(localStorage))
+                        // Delete only the saved learning progress
                         if (key.startsWith("cp.learn."))
                           localStorage.removeItem(key);
                       location.hash = url(0);
@@ -1217,6 +1269,7 @@ function App({
                       className="icon"
                       aria-label={"Stop tracking " + j.title}
                       onClick={() => {
+                        // Ask before removing an application
                         if (confirm("Remove this application and its notes?")) {
                           const copy = { ...records };
                           delete copy[j.id];
@@ -1239,10 +1292,12 @@ function App({
         <dialog
           key={detail}
           ref={(el) => {
+            // Open the dialog if it is closed
             if (el && !el.open) el.showModal();
           }}
           onCancel={() => show("")}
           onClick={(e) => {
+            // Close the dialog when the background is clicked
             if (e.target === e.currentTarget) show("");
           }}
         >
@@ -1340,7 +1395,9 @@ function App({
                   <button
                     className="primary"
                     onClick={() => {
+                      // Ask before marking the job as applied
                       if (!records[selected.id] && !confirm("Mark this role as applied? CareerPilot will only record your status and will not submit an application.")) return;
+                      // Start tracking the job if it is not tracked yet
                       if (!records[selected.id]) update(selected.id, {});
                       show("");
                       stage("All");
@@ -1371,6 +1428,7 @@ function App({
                     <button
                       className="link"
                       onClick={() => {
+                        // Ask before removing the job
                         if (
                           confirm(
                             "Remove this job, its bookmark and tracking notes?",
@@ -1381,6 +1439,7 @@ function App({
                           const copy = { ...records };
                           delete copy[selected.id];
                           record(copy);
+                          // Clear the target if this job was selected
                           if (target === selected.id) select("");
                           filter("All locations");
                           show("");
@@ -1450,6 +1509,7 @@ const tasks: Record<string, string> = {
   Excel: "Summarize applications by stage with a pivot table.",
   Tableau: "Visualize job demand by city and skill.",
 };
+// A practice task with a checkbox for one skill
 function Practice({ skill }: { skill: string }) {
   const [done, set] = useLocal("cp.learn." + skill, false);
   return (
@@ -1470,12 +1530,15 @@ function Practice({ skill }: { skill: string }) {
 }
 createRoot(document.getElementById("root")!).render(<Boot />);
 
+// The form for adding your own job
 function NewRole({ add }: { add: (job: Job) => void }) {
   const [description, describe] = useState(""),
     [skills, set] = useState("");
   const [detected,setDetected] = useState<{skills:{name:string}[]}>(), [extractError,setExtractError]=useState("");
+  // Find skills in the job description while the user types
   useEffect(()=>{
     setDetected(undefined);setExtractError("");
+    // Nothing to check
     if(!description.trim()) return;
     const controller=new AbortController();
     const timer=setTimeout(()=>request<{skills:{name:string}[]}>("skills/extract",{...json({text:description}),signal:controller.signal}).then(v=>{if(!controller.signal.aborted)setDetected(v)}).catch(e=>{if(!controller.signal.aborted)setExtractError(e.message)}),300);
@@ -1487,7 +1550,9 @@ function NewRole({ add }: { add: (job: Job) => void }) {
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
+        // Read one field of the form
         const field = (key: string) => String(form.get(key)).trim();
+        // Company, role and skills are required
         if (!required.length || !field("company") || !field("role")) return;
         add({
           company: field("company"),
@@ -1569,15 +1634,18 @@ function NewRole({ add }: { add: (job: Job) => void }) {
 type LabRun = { method_used: string; note?: string | null; elapsed_ms: number; jobs: { id: string; title: string; match_pct: number }[] };
 type LabComparison = { methods: Record<string, LabRun>; overlap_in_top_n: Record<string, number> };
 type LabSimulation = { original_match_pct: number; simulated_match_pct: number; original_coverage_pct: number; simulated_coverage_pct: number; improvement_points: number; added_skills: string[]; remaining_missing_skills: string[] };
+// Test new skills and compare the matching methods
 function AILab({ text, jobId, title, missing, custom, filters, method }: { text: string; jobId: string; title: string; missing: string[]; custom: boolean; filters: JobPreferences; method: MatchMethod }) {
   const [chosen, choose] = useState<string[]>([]), [sim, setSim] = useState<LabSimulation>(), [comparison, setComparison] = useState<LabComparison>();
   const [busy, setBusy] = useState(""), [error, setError] = useState("");
+  // Run the what-if skill simulation
   async function simulate() {
     setBusy("simulate"); setError(""); setSim(undefined);
     try { setSim(await request<LabSimulation>("recommendations/simulate", json({text, job_id: jobId, add_skills: chosen,method}))); }
     catch(e) { setError(e instanceof Error ? e.message : "Simulation failed."); }
     finally { setBusy(""); }
   }
+  // Compare the three matching methods
   async function compare() {
     setBusy("compare"); setError(""); setComparison(undefined);
     try { setComparison(await request<LabComparison>("recommendations/compare", json({text, top_n: 5,filters}))); }
@@ -1604,13 +1672,16 @@ function AILab({ text, jobId, title, missing, custom, filters, method }: { text:
 }
 
 type LabRoadmap = { target_role: string; estimated_total_hours: number; learning_sequence: { order:number; skill:string; estimated_hours:number; missing_prerequisites:string[]; reason:string }[]; milestones: { skill:string; level:string; title:string; description:string; effort_hours:number }[]; note:string };
+// Create a learning roadmap and a cover letter
 function CareerWorkshop({ text, jobId, title, missing, custom, description, company }: { text:string; jobId:string; title:string; missing:string[]; custom:boolean; description?:string; company?:string }) {
   const [roadmap,setRoadmap]=useState<LabRoadmap>(), [letter,setLetter]=useState(""), [tone,setTone]=useState("professional"), [busy,setBusy]=useState(""), [error,setError]=useState("");
+  // Get a learning roadmap from the server
   async function plan() {
     setBusy("plan");setError("");setRoadmap(undefined);
     try { setRoadmap(await request<LabRoadmap>("roadmap/generate",json({text,...(custom?{target_role:title}:{job_id:jobId}),missing_skills:missing.slice(0,10),max_skills:6,save:false}))); }
     catch(e){setError(e instanceof Error ? e.message : "Roadmap failed.");} finally{setBusy("");}
   }
+  // Get a cover letter draft from the server
   async function write() {
     setBusy("letter");setError("");setLetter("");
     try { const result=await request<{text:string;generated_by:string}>("ai/cover-letter",json({text,...(custom?{job_title:title,job_description:description,company}:{job_id:jobId}),tone,save:false,consent_external_ai:false}));setLetter(result.text); }

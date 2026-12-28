@@ -8,6 +8,7 @@ from app.services.job_matcher import candidate_skills, get_index, job_result, re
 def _role_share(index, category):
     """Share of jobs in `category` that require each skill (relevance to the selected role)."""
     mask = (index.frame.category.fillna("").str.lower() == str(category or "").lower()).to_numpy()
+    # No jobs in this category
     if not mask.any():
         return {}
     share = np.asarray(index.skill_matrix[mask].mean(axis=0)).ravel()
@@ -56,6 +57,7 @@ def skill_priorities(text, top_n=25, target_role=None, skills=None):
             "priorities": ranked}
 
 
+# Get the category of a skill
 def get_category(skill):
     from app.services.skill_extractor import get_extractor
     return get_extractor().category.get(skill, "Other")

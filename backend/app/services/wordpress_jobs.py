@@ -37,45 +37,59 @@ CANADIAN_PROVINCES = {
 }
 
 
+# Converts HTML to plain text
 class _PlainText(HTMLParser):
     BLOCKS = {"p", "br", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "table", "tr"}
 
+    # Start with empty text
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.hidden = 0
 
+    # Handle an opening HTML tag
     def handle_starttag(self, tag, attrs):
+        # Ignore script and style content
         if tag in ("script", "style"):
             self.hidden += 1
+        # Start a new line for block tags
         elif tag in self.BLOCKS:
             self.parts.append("\n")
 
+    # Handle a closing HTML tag
     def handle_endtag(self, tag):
+        # Script or style content has ended
         if tag in ("script", "style"):
             self.hidden = max(0, self.hidden - 1)
+        # End the line after block tags
         elif tag in self.BLOCKS:
             self.parts.append("\n")
 
+    # Collect the visible text
     def handle_data(self, data):
+        # Keep the text only if it is not hidden
         if not self.hidden:
             self.parts.append(data)
 
 
+# Convert HTML to clean plain text
 def _plain(html):
     parser = _PlainText()
     parser.feed(html or "")
     return "\n".join(line for line in (" ".join(line.split()) for line in "".join(parser.parts).splitlines()) if line)
 
 
+# Read the value after a label such as "Budget:"
 def _label(text, name):
     hit = re.search(rf"(?im)^\s*{re.escape(name)}\s*:\s*([^\n]+)", text)
     return hit.group(1).strip() if hit else ""
 
 
+# Accept only valid WordPress job links
 def _source_link(value):
     try:
         u = urlsplit(value.strip())
+        # Reject links from other sites or pages
         if (u.scheme != "https" or u.netloc != "jobs.wordpress.net"
                 or not u.path.startswith("/job/") or len(u.path) <= len("/job/")):
             return None
@@ -84,6 +98,7 @@ def _source_link(value):
         return None
 
 
+# Convert a date to a standard format
 def _date(value):
     try:
         t = parsedate_to_datetime(value)
@@ -92,19 +107,23 @@ def _date(value):
         return None
 
 
+# Find the location, country and remote status
 def _geo(text):
     location = _label(text, "Location")
     place = re.sub(r"\s*\([^)]*\)\s*", "", location).strip()
     country = posting_country(place)
+    # Recognize Canadian provinces
     if not country and place.split(",")[-1].strip().casefold() in CANADIAN_PROVINCES:
         country = "Canada"
     # A direct candidate requirement is stronger than generic remote wording.
     restrictions = re.findall(
         r"\bmust be (?:based|located|resident) in (?:the )?([^.;\n]{2,60})(?:[.;\n]|$)", text, re.I)
     required = next((c for value in restrictions if (c := posting_country(value.strip()))), None)
+    # The required country is more important
     if required:
         country = required
     global_location = bool(GLOBAL.search(text)) or location.casefold() in ("worldwide", "anywhere in the world")
+    # The job is open worldwide
     if global_location and not required and not country:
         return location or "Worldwide", None, ["Worldwide"], True
     remote = (True if place.casefold() in ("remote", "fully remote")
@@ -118,23 +137,29 @@ def _budget(text):
     """Only explicit budget label, numeric range, and identified currency."""
     value = _label(text, "Budget")
     currency = re.search(r"\b(USD|EUR|GBP|CAD|AUD|PKR|INR)\b", value, re.I)
+    # No clear currency was given
     if not currency:
         return None, None, None, None
     span = re.search(r"\d[\d,]*(?:\.\d+)?(?:\s*(?:-|–|to)\s*\d[\d,]*(?:\.\d+)?)?", value, re.I)
+    # No amount was given
     if not span:
         return None, None, None, None
     amounts = [float(v.replace(",", "")) for v in re.findall(r"\d[\d,]*(?:\.\d+)?", span.group())]
+    # The amounts are missing or in the wrong order
     if not amounts or amounts != sorted(amounts):
         return None, None, None, None
     period = "hour" if re.search(r"\b(?:per hour|hourly)\b", value, re.I) else "project" if re.search(r"\b(?:fixed[- ]price|project)\b", value, re.I) else None
     return amounts[0], amounts[-1], currency.group().upper(), period
 
 
+# Read the jobs from the RSS feed
 def _rows(xml, now):
+    # Block unsafe XML
     if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
         raise ValueError("Unsupported RSS declaration")
     root = ET.fromstring(xml)
     channel = root.find("channel")
+    # Stop if this is not a valid RSS feed
     if channel is None:
         raise ValueError("Not a valid RSS channel")
     items = channel.findall("item")
@@ -147,12 +172,15 @@ def _rows(xml, now):
         if not title or not link or not published or published > now + timedelta(days=1) or published < now - timedelta(days=21):
             continue
         text = _plain(item.findtext(CONTENT) or item.findtext("description"))
+        # Skip a job without text
         if not text:
             continue
         explicit_title = bool(re.search(r"\bfreelance(?:r|rs)?\b", title, re.I))
         explicit_type = bool(re.search(r"\b(?:freelance|contract|project)\b", _label(text, "Type"), re.I))
+        # Skip jobs that are not clearly freelance
         if not explicit_title and (EMPLOYEE_TITLE.search(title) or not (explicit_type or PROJECT.search(text))):
             continue
+        # Skip unpaid work
         if re.search(r"\b(?:unpaid project|unpaid role|pro bono project|volunteer only)\b", text, re.I):
             continue
         location, country, eligible, remote = _geo(text)
@@ -173,22 +201,27 @@ def _rows(xml, now):
     return rows, len(items)
 
 
+# Download an RSS feed safely
 def _fetch(url):
     request = Request(url, headers={"User-Agent": "CareerPilot/1.0 RSS reader", "Accept": "application/rss+xml, application/xml"})
     with urlopen(request, timeout=6) as response:
+        # Stop if the feed moved to another site
         if urlsplit(response.geturl()).netloc != "jobs.wordpress.net":
             raise ValueError("Unexpected RSS source")
         data = response.read(MAX_FEED_BYTES + 1)
+        # Stop if the answer is too large
         if len(data) > MAX_FEED_BYTES:
             raise ValueError("RSS response too large")
         return data
 
 
+# Get freelance jobs from WordPress Jobs
 def fetch_wordpress(title, country, kind, employment_type=None, experience_level=None):
     now = datetime.now(timezone.utc)
     status = {"name": NAME, "status": "ok", "fetched_at": now.isoformat(),
               "cache_age_seconds": 0, "fetched_count": 0, "eligible_count": 0,
               "truncated": False, "message": "", "source_url": HOME}
+    # This source has only freelance jobs
     if kind == "employment" or (employment_type and employment_type not in ("contract", "freelance")):
         status.update(status="not_applicable", message="This source only provides explicit freelance/contract projects.")
         return [], status

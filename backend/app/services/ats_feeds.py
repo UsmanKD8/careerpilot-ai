@@ -47,43 +47,57 @@ COUNTRIES = dict(zip(
 ))
 
 
+# Converts HTML to plain text
 class _Text(HTMLParser):
+    # Start with empty text
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.hidden = 0
 
+    # Handle an opening HTML tag
     def handle_starttag(self, tag, attrs):
+        # Ignore script and style content
         if tag in {"script", "style"}:
             self.hidden += 1
+        # Start a new line for block tags
         elif tag in {"br", "li", "p", "div", "h1", "h2", "h3", "tr"} and not self.hidden:
             self.parts.append("\n")
 
+    # Handle a closing HTML tag
     def handle_endtag(self, tag):
+        # Script or style content has ended
         if tag in {"script", "style"} and self.hidden:
             self.hidden -= 1
+        # End the line after block tags
         elif tag in {"li", "p", "div", "h1", "h2", "h3", "tr"} and not self.hidden:
             self.parts.append("\n")
 
+    # Collect the visible text
     def handle_data(self, data):
+        # Keep the text only if it is not hidden
         if not self.hidden:
             self.parts.append(data)
 
 
+# Convert HTML to clean plain text
 def _plain(value):
     parser = _Text()
     parser.feed(unescape(str(value or "")))
     return re.sub(r"\s+", " ", "".join(parser.parts)).strip()[:16000]
 
 
+# Clean the text and limit its length
 def _clean(value, limit=300):
     return str(value or "").strip()[:limit]
 
 
+# Accept only secure web links
 def _https(value):
     try:
         exact = _clean(value, 4000)
         parsed = urlsplit(exact)
+        # Check that the link is secure and has no login data
         if (parsed.scheme == "https" and parsed.hostname
                 and not parsed.username and not parsed.password and parsed.port in (None, 443)):
             return exact
@@ -92,7 +106,9 @@ def _https(value):
     return None
 
 
+# Read a date from text
 def _date(value):
+    # No valid date was given
     if not isinstance(value, str) or not value:
         return None
     try:
@@ -102,24 +118,29 @@ def _date(value):
         return None
 
 
+# Convert a date to a standard format
 def _iso(value):
     date = _date(value)
     return date.isoformat() if date else None
 
 
+# Find the country in a location text
 def _country(value):
     text = _clean(value)
     return COUNTRIES.get(text.upper(), canonical_country(text)) if text else None
 
 
+# Get the list of countries from the locations
 def _locations(values):
     result = []
     for location in values:
         text = _clean(location)
+        # Skip an empty location
         if not text:
             continue
         # Only known explicit countries or documented source location strings.
         country = posting_country(text) or COUNTRIES.get(text.upper())
+        # Add each country only once
         if country and country not in result:
             result.append(country)
     return result
@@ -135,36 +156,50 @@ _TYPES = {
 }
 
 
+# Convert the job type to a standard value
 def _type(value):
     key = normalized(value).replace("-", " ").replace("_", " ")
     return _TYPES.get(key)
 
 
+# Find the experience level from the level or title
 def _level(value, title):
     key = normalized(value or title)
+    # Internship
     if re.search(r"\b(?:intern|internship)\b", key): return "internship"
+    # Entry level
     if re.search(r"\b(?:entry[- ]level|junior)\b", key): return "entry"
+    # Associate level
     if re.search(r"\bassociate\b", key): return "associate"
+    # Mid or senior level
     if re.search(r"\b(?:senior|mid[- ]level|mid[- ]senior)\b", key): return "mid-senior"
+    # Director level
     if re.search(r"\bdirector\b", key): return "director"
+    # Executive level
     if re.search(r"\bexecutive\b", key): return "executive"
     return None
 
 
+# Find out whether the job is remote
 def _remote(value, location):
     key = normalized(value).replace("-", "").replace("_", "").replace(" ", "")
+    # The job is remote
     if key == "remote":
         return True
+    # The job is hybrid or on-site
     if key in {"hybrid", "onsite", "inperson"}:
         return False
     # A source explicitly labeling an unspecified or worldwide remote location.
     return True if re.match(r"^remote(?:$|\b|\()", normalized(location)) else None
 
 
+# Read the salary range, currency and period
 def _salary(raw):
+    # No salary data was given
     if not isinstance(raw, dict):
         return None, None, None, None
     lo, hi = raw.get("min"), raw.get("max")
+    # Return the value only if it is a valid number
     def number(v):
         return v if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0 else None
     lo, hi = number(lo), number(hi)
@@ -173,11 +208,14 @@ def _salary(raw):
     return lo, hi, currency, period
 
 
+# Build one job record in our standard format
 def _base(source, token, key, title, company, location, countries, remote, employment, level,
           description, source_url, application_url, published_at, expires_at, now,
           salary=None, category=None):
+    # Skip a job without id, title or link
     if not key or not title or not source_url:
         return None
+    # Skip an expired job
     if expires_at and _date(expires_at) and _date(expires_at) <= now:
         return None
     lo, hi, currency, period = _salary(salary)
@@ -194,7 +232,9 @@ def _base(source, token, key, title, company, location, countries, remote, emplo
     }
 
 
+# Convert one Greenhouse job to our format
 def _greenhouse(row, token, now):
+    # Skip invalid items and posts that are not real jobs
     if not isinstance(row, dict) or ("internal_job_id" in row and row["internal_job_id"] is None):
         return None
     location = row.get("location") or {}
@@ -216,7 +256,9 @@ def _greenhouse(row, token, now):
                  _iso(row.get("first_published")), _iso(row.get("application_deadline")), now, category=category)
 
 
+# Convert one Lever job to our format
 def _lever(row, token, now):
+    # Skip an invalid item
     if not isinstance(row, dict):
         return None
     categories = row.get("categories")
@@ -225,10 +267,12 @@ def _lever(row, token, now):
     all_locations = categories.get("allLocations")
     countries = _locations([location, *(all_locations if isinstance(all_locations, list) else [])])
     source_country = _country(row.get("country"))
+    # Add the job's own country if it is missing
     if source_country and source_country not in countries:
         countries.append(source_country)
     parts = [row.get("descriptionPlain") or row.get("description")]
     for lst in row.get("lists") or []:
+        # Add the extra description lists
         if isinstance(lst, dict):
             parts.extend([lst.get("text"), lst.get("content")])
     parts.append(row.get("additionalPlain") or row.get("additional"))
@@ -241,9 +285,11 @@ def _lever(row, token, now):
                  category=categories.get("department") or categories.get("team"))
 
 
+# Check that a job matches the search filters
 def _matches(job, title, country, kind, employment_type, experience_level, remote):
     wanted = _country(country)
     locations = job["eligible_locations"]
+    # The job is not listed for the selected country
     if wanted and wanted not in locations:
         # Do not interpret a generic 'Remote' posting as open to every country.
         if not (job["remote"] is True and normalized(job["location"]) in
@@ -259,6 +305,7 @@ def _matches(job, title, country, kind, employment_type, experience_level, remot
     )
 
 
+# Download JSON safely with time and size limits
 def _read_json(url, params, timeout):
     deadline = time.monotonic() + timeout
     with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False,
@@ -267,15 +314,18 @@ def _read_json(url, params, timeout):
             response.raise_for_status()
             chunks, count = [], 0
             for data in response.iter_bytes():
+                # Stop if the download takes too long
                 if time.monotonic() > deadline:
                     raise ValueError("Public board response exceeded time limit")
                 count += len(data)
+                # Stop if the answer is too large
                 if count > MAX_BYTES:
                     raise ValueError("Public board response too large")
                 chunks.append(data)
     return json.loads(b"".join(chunks))
 
 
+# Read the company names from the settings
 def _configured(env_name, lever=False):
     raw = [s.strip() for s in os.getenv(env_name, "").split(",") if s.strip()]
     tokens = []
@@ -283,15 +333,18 @@ def _configured(env_name, lever=False):
     for item in raw:
         eu = lever and item.startswith("eu:")
         token = item[3:] if eu else item
+        # Note an invalid company name
         if not TOKEN.fullmatch(token):
             invalid = True
             continue
         pair = (token, eu)
+        # Add each company only once
         if pair not in tokens:
             tokens.append(pair)
     return tokens[:MAX_BOARDS], invalid or len(tokens) > MAX_BOARDS
 
 
+# Get jobs from Greenhouse or Lever company boards
 def _fetch(source, title, country, kind, employment_type, experience_level, remote):
     lever = source == "Lever"
     env_name = "CAREERPILOT_LEVER_SITES" if lever else "CAREERPILOT_GREENHOUSE_BOARDS"
@@ -300,8 +353,10 @@ def _fetch(source, title, country, kind, employment_type, experience_level, remo
     status = {"name": source, "status": "not_applicable", "fetched_at": None, "cache_age_seconds": 0,
               "fetched_count": 0, "eligible_count": 0, "truncated": capped,
               "message": "", "source_url": docs}
+    # No companies are set up
     if not boards:
         status["message"] = f"Optional public employer boards; configure valid board tokens in {env_name}. No global search or default employer is queried."
+        # Companies were given, but none is valid
         if capped:
             status.update(status="unavailable", message="No valid employer board token; no network request performed.")
         return [], status
@@ -312,35 +367,44 @@ def _fetch(source, title, country, kind, employment_type, experience_level, remo
     for token, eu in boards:
         fetched = 0
         try:
+            # Lever returns jobs page by page
             if lever:
                 host = "api.eu.lever.co" if eu else "api.lever.co"
                 url = f"https://{host}/v0/postings/{token}"
                 for skip in range(0, MAX_PER_BOARD, LEVER_PAGE_SIZE):
                     remaining = deadline - time.monotonic()
+                    # The time limit was reached
                     if remaining <= 0:
                         raise ValueError("Provider deadline reached")
                     batch = _read_json(url, {"mode": "json", "skip": skip, "limit": LEVER_PAGE_SIZE}, min(6, remaining))
+                    # Lever must return a list of jobs
                     if not isinstance(batch, list):
                         raise ValueError("Unexpected board format")
                     rows = batch[:LEVER_PAGE_SIZE]
                     fetched += len(rows)
                     for row in rows:
                         job = _lever(row, token, now)
+                        # Add the job if it is new and matches the search
                         if job and job["id"] not in seen and _matches(job, title, country, kind, employment_type, experience_level, remote):
                             seen.add(job["id"])
                             jobs.append(job)
+                    # More jobs exist than we read
                     if len(batch) > LEVER_PAGE_SIZE:
                         status["truncated"] = True
+                    # This was the last page
                     if len(batch) < LEVER_PAGE_SIZE:
                         break
+                    # The limit per company was reached
                     if skip + LEVER_PAGE_SIZE == MAX_PER_BOARD:
                         status["truncated"] = True
             else:
                 remaining = deadline - time.monotonic()
+                # The time limit was reached
                 if remaining <= 0:
                     raise ValueError("Provider deadline reached")
                 payload = _read_json(f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs",
                                      {"content": "true"}, min(6, remaining))
+                # The answer must contain a list of jobs
                 if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
                     raise ValueError("Unexpected board format")
                 rows = payload["jobs"]
@@ -349,6 +413,7 @@ def _fetch(source, title, country, kind, employment_type, experience_level, remo
                 status["truncated"] = status["truncated"] or len(rows) > MAX_PER_BOARD or (isinstance(total, int) and total > fetched)
                 for row in rows[:MAX_PER_BOARD]:
                     job = _greenhouse(row, token, now)
+                    # Add the job if it is new and matches the search
                     if job and job["id"] not in seen and _matches(job, title, country, kind, employment_type, experience_level, remote):
                         seen.add(job["id"])
                         jobs.append(job)
@@ -365,10 +430,12 @@ def _fetch(source, title, country, kind, employment_type, experience_level, remo
     return jobs, status
 
 
+# Get jobs from Greenhouse
 def fetch_greenhouse(title="", country="", kind="employment", employment_type=None, experience_level=None, remote=None):
     return _fetch("Greenhouse", title, country, kind, employment_type, experience_level, remote)
 
 
+# Get jobs from Lever
 def fetch_lever(title="", country="", kind="employment", employment_type=None, experience_level=None, remote=None):
     return _fetch("Lever", title, country, kind, employment_type, experience_level, remote)
 
@@ -384,10 +451,12 @@ SMART_DETAIL_LIMIT = int(os.getenv("CAREERPILOT_ATS_MAX_DETAILS", 12))
 SMART_LINK_HOSTS = {"jobs.smartrecruiters.com", "careers.smartrecruiters.com", "www.smartrecruiters.com", "smartrecruiters.com"}
 
 
+# Return the value if it is a dictionary, else an empty one
 def _object(value):
     return value if isinstance(value, dict) else {}
 
 
+# Get the basic fields of a SmartRecruiters job
 def _smart_shape(row):
     loc = _object(row.get("location"))
     country = _country(loc.get("country"))
@@ -406,12 +475,15 @@ def _smart_shape(row):
     }
 
 
+# Accept only valid SmartRecruiters links
 def _smart_link(value):
     value = _https(value)
     return value if value and urlsplit(value).hostname in SMART_LINK_HOSTS else None
 
 
+# Convert one SmartRecruiters job to our format
 def _smart_job(summary, detail, token, now):
+    # Skip closed or invalid jobs
     if not isinstance(detail, dict) or detail.get("active") is False:
         return None
     # New detail values override list metadata, but missing detail fields do not
@@ -419,6 +491,7 @@ def _smart_job(summary, detail, token, now):
     row = dict(summary)
     row.update({k: v for k, v in detail.items() if v is not None})
     shape = _smart_shape(row)
+    # Skip if the details belong to another job
     if detail.get("id") and str(detail["id"]) != str(summary["id"]):
         return None
     key = summary["id"]
@@ -446,8 +519,10 @@ def fetch_smartrecruiters(title="", country="", kind="employment", employment_ty
     status = {"name": "SmartRecruiters", "status": "not_applicable", "fetched_at": None, "cache_age_seconds": 0,
               "fetched_count": 0, "eligible_count": 0, "truncated": capped,
               "message": "", "source_url": SMART_DOCS}
+    # No companies are set up
     if not boards:
         status["message"] = f"Optional public employer boards; configure valid company identifiers in {env_name}. No global search or default employer is queried."
+        # Companies were given, but none is valid
         if capped:
             status.update(status="unavailable", message="No valid company identifier; no network request performed.")
         return [], status
@@ -463,9 +538,11 @@ def fetch_smartrecruiters(title="", country="", kind="employment", employment_ty
         endpoint = f"https://api.smartrecruiters.com/v1/companies/{token}/postings"
         try:
             remain = deadline - time.monotonic()
+            # The time limit was reached
             if remain <= 0:
                 raise ValueError("Provider deadline reached")
             listed = _read_json(endpoint, listing, min(remain, 5))
+            # Stop if the answer has the wrong format
             if not isinstance(listed, dict) or not isinstance(listed.get("content"), list):
                 raise ValueError("Unexpected provider format")
             rows = listed["content"]
@@ -478,14 +555,18 @@ def fetch_smartrecruiters(title="", country="", kind="employment", employment_ty
             continue
 
         for summary in rows[:SMART_LIST_LIMIT]:
+            # Skip an invalid item
             if not isinstance(summary, dict):
                 continue
             posting_id = str(summary.get("id") or "")
+            # Skip a job with an invalid id
             if not TOKEN.fullmatch(posting_id):
                 continue
             shape = _smart_shape(summary)
+            # Skip jobs that do not match before loading details
             if not shape["title"] or not _matches(shape, title, country, kind, employment_type, experience_level, remote):
                 continue
+            # The limit for details or time was reached
             if details >= SMART_DETAIL_LIMIT or deadline <= time.monotonic():
                 status["truncated"] = True
                 continue
@@ -495,6 +576,7 @@ def fetch_smartrecruiters(title="", country="", kind="employment", employment_ty
             try:
                 detail = _read_json(f"{endpoint}/{posting_id}", {}, min(5, deadline - time.monotonic()))
                 job = _smart_job(summary, detail, token, now)
+                # Add the job if it is new and matches the search
                 if job and job["id"] not in seen and _matches(job, title, country, kind, employment_type, experience_level, remote):
                     seen.add(job["id"])
                     jobs.append(job)

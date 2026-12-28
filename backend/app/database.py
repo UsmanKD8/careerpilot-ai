@@ -8,11 +8,13 @@ engine = create_engine(settings.database_url, connect_args={"check_same_thread":
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+# Turn on foreign key checks for every SQLite connection
 @event.listens_for(engine, "connect")
 def _enable_foreign_keys(connection, _):
     connection.execute("PRAGMA foreign_keys=ON")
 
 
+# Base class for all database tables
 class Base(DeclarativeBase):
     pass
 

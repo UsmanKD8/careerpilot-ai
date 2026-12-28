@@ -45,19 +45,24 @@ class CustomRole(BaseModel):
     eligibility_note: str | None = Field(None, max_length=1000)
     timezone_restrictions: list[float] | None = Field(None, max_length=100)
 
+    # Check that an imported job has at least one skill
     @model_validator(mode="after")
     def validate_required_skills(self):
+        # Only live listings may have no skills
         if not self.skills and not self.id.startswith("custom-live-"):
             raise ValueError("Enter at least one required skill for imported jobs")
         return self
 
+    # Accept only safe web links
     @field_validator("source_url", "application_url")
     @classmethod
     def safe_public_url(cls, value):
+        # An empty link is allowed
         if not value:
             return None
         try:
             parsed = urlsplit(value)
+            # Reject unsafe or badly formed links
             if (any(ord(c) <= 32 for c in value) or parsed.scheme not in ("https", "http")
                     or not parsed.hostname or parsed.username or parsed.password):
                 raise ValueError("Source links must be public HTTP(S) URLs without credentials")
@@ -66,6 +71,7 @@ class CustomRole(BaseModel):
         return value
 
 
+# Filters used in job search
 class JobFilters(BaseModel):
     category: str | None = Field(None, max_length=100)
     country: str | None = Field(None, max_length=100)
@@ -76,6 +82,7 @@ class JobFilters(BaseModel):
     remote: bool | None = None
 
 
+# Input for resume analysis
 class AnalyzeIn(ResumeSource):
     top_n: int = Field(25, ge=1, le=100)
     method: Method = "hybrid"
@@ -84,6 +91,7 @@ class AnalyzeIn(ResumeSource):
     filters: JobFilters | None = None
 
 
+# One tracked application in the workspace
 class WorkspaceEntry(BaseModel):
     stage: Literal["Applied", "Interview", "Offer", "Closed"]
     note: str = Field("", max_length=10_000)
@@ -97,10 +105,12 @@ class WorkspaceIn(BaseModel):
     custom: list[CustomRole] = Field(default_factory=list, max_length=100)
 
 
+# Input for resume parsing
 class ParseIn(BaseModel):
     text: str = Field(min_length=1, max_length=200_000)
 
 
+# Input for job recommendations
 class RecommendIn(ResumeSource):
     method: Method = "hybrid"
     top_n: int = Field(25, ge=1, le=100)
@@ -108,33 +118,39 @@ class RecommendIn(ResumeSource):
     filters: JobFilters | None = None
 
 
+# Input for comparing the matching methods
 class CompareIn(ResumeSource):
     top_n: int = Field(10, ge=1, le=50)
     filters: JobFilters | None = None
 
 
+# Input for the what-if skill simulation
 class SimulateIn(ResumeSource):
     job_id: str
     add_skills: list[str] = Field(min_length=1, max_length=20)
     method: Method = "hybrid"
 
 
+# Input for skill extraction
 class SkillExtractIn(BaseModel):
     text: str = Field(min_length=1, max_length=200_000)
 
 
+# Input for the skill gap of one job
 class GapIn(ResumeSource):
     job_id: str
     skills: list[str] | None = Field(None, max_length=200)
     top_n: int = Field(25, ge=1, le=100)
 
 
+# Input for ranking missing skills
 class PriorityIn(ResumeSource):
     target_role: str | None = None
     skills: list[str] | None = Field(None, max_length=200)
     top_n: int = Field(25, ge=1, le=100)
 
 
+# Input for creating a roadmap
 class RoadmapIn(ResumeSource):
     target_role: str | None = None
     job_id: str | None = None
@@ -144,22 +160,26 @@ class RoadmapIn(ResumeSource):
     save: bool = True
 
 
+# Input to mark a milestone as done
 class MilestonePatch(BaseModel):
     completed: bool
 
 
+# Input for saving a resume
 class ResumeIn(BaseModel):
     title: str = Field("My resume", min_length=1, max_length=200)
     text: str | None = Text
     structured: dict | None = None      # resume JSON from the CV builder
 
 
+# Input for updating a resume
 class ResumeUpdate(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=200)
     text: str | None = Text
     structured: dict | None = None
 
 
+# Input for searching jobs
 class JobSearchIn(JobFilters):
     q: str | None = Field(None, max_length=200)
     skill: str | None = None
@@ -168,11 +188,13 @@ class JobSearchIn(JobFilters):
     sort: str = "title"
 
 
+# Input for saving a job
 class SavedJobIn(BaseModel):
     job_id: str
     note: str | None = Field(None, max_length=2000)
 
 
+# Input for adding an application
 class ApplicationIn(BaseModel):
     job_id: str | None = None
     job_title: str | None = Field(None, max_length=300)
@@ -181,12 +203,14 @@ class ApplicationIn(BaseModel):
     notes: str | None = Field(None, max_length=5000)
 
 
+# Input for updating an application
 class ApplicationPatch(BaseModel):
     status: Status | None = None
     notes: str | None = Field(None, max_length=5000)
     note: str | None = Field(None, max_length=2000, description="Note for the status change history")
 
 
+# Input for user settings
 class SettingsIn(BaseModel):
     theme: Literal["light", "dark"] | None = None
     matching_method: Method | None = None
@@ -198,19 +222,23 @@ class SettingsIn(BaseModel):
     email: str | None = Field(None, max_length=200)
 
 
+# Shared input for AI features, including user consent
 class AIBase(ResumeSource):
     consent_external_ai: bool = Field(False, description="Explicit consent to send resume text to Gemini")
 
 
+# Input for the AI CV draft
 class CVDraftIn(BaseModel):
     notes: str = Field(min_length=20, max_length=4000)
     consent_external_ai: bool = False
 
 
+# Input for the AI summary
 class SummaryIn(AIBase):
     target_role: str | None = Field(None, max_length=120)
 
 
+# Input for the cover letter
 class CoverLetterIn(AIBase):
     job_id: str | None = None
     job_title: str | None = Field(None, max_length=300)
@@ -220,12 +248,14 @@ class CoverLetterIn(AIBase):
     save: bool = False
 
 
+# Input for improving bullet points
 class BulletsIn(BaseModel):
     bullets: list[str] = Field(min_length=1, max_length=30)
     tone: Literal["professional", "friendly", "formal", "confident"] = "professional"
     consent_external_ai: bool = False
 
 
+# Input for tailoring a resume to a job
 class TailorIn(AIBase):
     job_id: str | None = None
     job_title: str | None = Field(None, max_length=300)

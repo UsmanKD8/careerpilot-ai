@@ -21,7 +21,9 @@ def reduce(matrix, seed, n_components=100):
     return svd, normalize(svd.fit_transform(matrix)).astype(np.float32)
 
 
+# Return the cluster counts (k) to try
 def candidate_ks(n_docs):
+    # Use small k values for a small dataset
     if n_docs < 200:
         return [k for k in range(3, 11) if k < n_docs]
     return [6, 8, 10, 12, 15, 18, 21, 24, 30]

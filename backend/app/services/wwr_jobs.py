@@ -70,35 +70,47 @@ REGION_COUNTRIES["emea only"] = (
 )
 
 
+# Converts HTML to plain text
 class _PlainText(HTMLParser):
+    # Start with empty text
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.chunks = []
         self.hidden = 0
 
+    # Handle an opening HTML tag
     def handle_starttag(self, tag, attrs):
+        # Ignore script and style content
         if tag in {"script", "style"}:
             self.hidden += 1
+        # Add a space for block tags
         elif tag in {"br", "p", "div", "li", "h1", "h2", "h3", "strong"} and not self.hidden:
             self.chunks.append(" ")
 
+    # Handle a closing HTML tag
     def handle_endtag(self, tag):
+        # Script or style content has ended
         if tag in {"script", "style"} and self.hidden:
             self.hidden -= 1
+        # Add a space after block tags
         elif tag in {"p", "div", "li", "h1", "h2", "h3", "strong"} and not self.hidden:
             self.chunks.append(" ")
 
+    # Collect the visible text
     def handle_data(self, data):
+        # Keep the text only if it is not hidden
         if not self.hidden:
             self.chunks.append(data)
 
 
+# Convert HTML to clean plain text
 def _plain(value: str) -> str:
     parser = _PlainText()
     parser.feed(value)
     return re.sub(r"\s+", " ", "".join(parser.chunks)).strip()[:16000]
 
 
+# Convert a country name to one standard name
 def _country(value: str) -> str:
     value = value.strip()
     return ALIASES.get(value.casefold(), canonical_country(value))
@@ -106,9 +118,11 @@ def _country(value: str) -> str:
 
 def _countries(value: str) -> list[str]:
     """WWR country values are flag-prefixed lists, including Oxford commas."""
+    # No country was given
     if not value.strip():
         return []
     pieces = FLAG.split(value)
+    # The list uses flags, so drop the text before the first flag
     if len(pieces) > 1:
         pieces = pieces[1:]
     else:
@@ -117,12 +131,15 @@ def _countries(value: str) -> list[str]:
     for piece in pieces:
         clean = re.sub(r"(?:,?\s*\band\b|,)\s*$", "", piece.strip()).strip()
         country = _country(clean)
+        # Add each country only once
         if country and country not in result:
             result.append(country)
     return result
 
 
+# Check whether the job is open to the selected country
 def _eligibility(region: str, explicit: str, wanted: str) -> tuple[bool, list[str], str | None, str]:
+    # The job lists its allowed countries
     if explicit.strip():
         countries = _countries(explicit)
         # Explicit allowlist supersedes broad region tags, even "Anywhere in the World".
@@ -130,8 +147,10 @@ def _eligibility(region: str, explicit: str, wanted: str) -> tuple[bool, list[st
         allowed = not wanted or any(normalized(_country(c)) == normalized(wanted) for c in countries)
         return allowed, countries, countries[0] if len(countries) == 1 else None, location
     key = normalized(region)
+    # Open worldwide
     if key in {"anywhere in the world", "worldwide"}:
         return True, ["Worldwide"], None, "Worldwide (as listed)"
+    # Open to a region
     if key in REGION_COUNTRIES:
         allowed = not wanted or normalized(wanted) in {normalized(c) for c in REGION_COUNTRIES[key]}
         single = next(iter(REGION_COUNTRIES[key])) if len(REGION_COUNTRIES[key]) == 1 else None
@@ -140,10 +159,13 @@ def _eligibility(region: str, explicit: str, wanted: str) -> tuple[bool, list[st
     return not wanted, [], None, region or "Location eligibility not specified"
 
 
+# Accept only valid We Work Remotely links
 def _url(value: str) -> str | None:
     try:
         u = urlsplit(value.strip())
+        # Check that the link is secure and from this site
         if u.scheme == "https" and u.netloc.casefold() == "weworkremotely.com" and not u.username and not u.password:
+            # It must be a job page
             if u.path.startswith("/remote-jobs/"):
                 return value.strip()
     except ValueError:
@@ -151,9 +173,11 @@ def _url(value: str) -> str | None:
     return None
 
 
+# Convert a date to UTC time
 def _date(value: str) -> datetime | None:
     try:
         dt = parsedate_to_datetime(value)
+        # Accept only a date with a timezone
         if dt.tzinfo is not None:
             return dt.astimezone(timezone.utc)
     except (ValueError, TypeError, OverflowError):
@@ -161,18 +185,26 @@ def _date(value: str) -> datetime | None:
     return None
 
 
+# Find the experience level from the job title
 def _level(title: str) -> str | None:
     # Only an explicit seniority word in the actual job title, not the description.
     words = normalized(title)
+    # Internship
     if re.search(r"\b(?:internship|intern)\b", words): return "internship"
+    # Entry level
     if re.search(r"\b(?:entry[- ]level|junior)\b", words): return "entry"
+    # Associate level
     if re.search(r"\bassociate\b", words): return "associate"
+    # Mid or senior level
     if re.search(r"\b(?:senior|mid[- ]level|mid[- ]senior)\b", words): return "mid-senior"
+    # Director level
     if re.search(r"\bdirector\b", words): return "director"
+    # Executive level
     if re.search(r"\bexecutive\b", words): return "executive"
     return None
 
 
+# Download the We Work Remotely feed
 def _download_feed() -> bytes:
     # No CV/query sent to provider, no redirect to other endpoints, bounded RSS body.
     with httpx.Client(timeout=8, follow_redirects=False,
@@ -182,6 +214,7 @@ def _download_feed() -> bytes:
             chunks, length = [], 0
             for chunk in response.iter_bytes():
                 length += len(chunk)
+                # Stop if the answer is too large
                 if length > MAX_BYTES:
                     raise ValueError("RSS response exceeded the maximum supported size")
                 chunks.append(chunk)
@@ -197,9 +230,11 @@ def fetch_wwr(title: str, country: str, kind: str, employment_type: str | None,
               "truncated": False, "message": "", "source_url": SOURCE_URL}
     try:
         data = _download_feed()
+        # Block unsafe XML
         if re.search(br"<!DOCTYPE|<!ENTITY", data, re.I):
             raise ValueError("Unsafe XML declaration")
         channel = ET.fromstring(data).find("channel")
+        # Stop if this is not a valid RSS feed
         if channel is None:
             raise ValueError("Invalid RSS channel")
         items = channel.findall("item")
@@ -215,34 +250,43 @@ def fetch_wwr(title: str, country: str, kind: str, employment_type: str | None,
     jobs: list[dict] = []
     seen = set()
     for item in items[:MAX_ITEMS]:
+        # Read one field of the feed item
         def field(name):
             return (item.findtext(name) or "").strip()
         raw_title = field("title")
         company, sep, role = raw_title.partition(":")
+        # The title has no company name
         if not sep:
             company, role = "", raw_title
         company, role = company.strip(), role.strip()
         link = _url(field("link")) or _url(field("guid"))
         guid = _url(field("guid")) or link
+        # Skip an incomplete job
         if not role or not link or not guid:
             continue
         key = urlsplit(guid).path.rstrip("/")
+        # Skip a repeated job
         if key in seen:
             continue
+        # Skip a title that does not match
         if title.strip() and not title_matches(role, title):
             continue
         expiry = _date(field("expires_at"))
+        # Skip an expired job
         if expiry and expiry <= now:
             continue
         raw_type = field("type")
         job_type = TYPES.get(normalized(raw_type))
         job_kind = "freelance" if job_type == "contract" else "employment"
+        # Skip a job of another type
         if kind != job_kind or (requested_type and job_type != requested_type):
             continue
         level = _level(role)
+        # Skip a job of another experience level
         if normalized(experience_level) and level != normalized(experience_level):
             continue
         eligible, allowed_locations, one_country, location = _eligibility(field("region"), field("country"), wanted)
+        # Skip a job not open to the selected country
         if not eligible:
             continue
         desc = _plain(field("description"))

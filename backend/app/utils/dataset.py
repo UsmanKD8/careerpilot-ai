@@ -52,23 +52,28 @@ TYPES = {"full-time": "full_time", "full_time": "full_time", "part-time": "part_
          "volunteer": "volunteer", "other": "other"}
 
 
+# Find the job category from its title
 def categorize(title):
     low = str(title).lower()
     return next((name for name, pattern in CATEGORY_RULES if re.search(pattern, low)), "Other")
 
 
+# Convert the experience level to a standard value
 def normalize_level(value, title=""):
     level = LEVELS.get(str(value).strip().lower())
+    # The dataset already gives a valid level
     if level:
         return level
     low = str(title).lower()
     return next((name for name, pattern in LEVEL_TITLE_RULES if re.search(pattern, low)), None)
 
 
+# Convert the employment type to a standard value
 def normalize_type(value):
     return TYPES.get(str(value).strip().lower())
 
 
+# Clean the location text
 def normalize_location(value):
     text = re.sub(r"\s+", " ", str(value)).strip(" ,")
     return None if text.lower() in ("", "nan", "none", "n/a") else text
@@ -88,12 +93,15 @@ def load_jobs(path):
         frame = pd.read_csv(path, dtype=str, keep_default_na=False)
     except Exception as error:
         raise AppError("Cannot read the jobs CSV.", "INVALID_DATASET") from error
+    # Stop if required columns are missing
     if not set(REQUIRED).issubset(frame.columns):
         raise AppError("Jobs CSV needs id, title, description and skills columns.", "INVALID_DATASET")
     for column in COLUMNS:
+        # Add an empty column if it is missing
         if column not in frame:
             frame[column] = ""
     frame = frame.apply(lambda col: col.str.strip())
+    # Stop if rows are incomplete or ids are repeated
     if frame.empty or frame[["id", "title", "description"]].eq("").any().any() or frame.id.duplicated().any():
         raise AppError("Jobs CSV needs complete rows with unique ids.", "INVALID_DATASET")
     extractor = get_extractor()

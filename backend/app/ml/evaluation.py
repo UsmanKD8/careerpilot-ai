@@ -3,15 +3,18 @@
 import math
 
 
+# Share of the top k results that are relevant
 def precision_at_k(ranked, relevance, k):
     return sum(relevance.get(j, 0) > 0 for j in ranked[:k]) / k
 
 
+# Share of all relevant jobs found in the top k
 def recall_at_k(ranked, relevance, k):
     total = sum(g > 0 for g in relevance.values())
     return sum(relevance.get(j, 0) > 0 for j in ranked[:k]) / total if total else 0.0
 
 
+# Score based on the position of the first relevant job
 def reciprocal_rank(ranked, relevance):
     return next((1 / (i + 1) for i, j in enumerate(ranked) if relevance.get(j, 0) > 0), 0.0)
 
@@ -24,6 +27,7 @@ def ndcg_at_k(ranked, relevance, k):
     return dcg / idcg if idcg else 0.0
 
 
+# Compare predicted skills with the correct skills
 def precision_recall_f1(predicted, gold):
     predicted, gold = set(predicted), set(gold)
     tp = len(predicted & gold)

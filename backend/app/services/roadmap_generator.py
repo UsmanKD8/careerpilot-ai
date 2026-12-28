@@ -26,11 +26,13 @@ LEVELS = (
 )
 
 
+# Load the skill dependency graph once
 @lru_cache(maxsize=1)
 def graph():
     return json.loads(settings.roadmap_json.read_text(encoding="utf-8"))
 
 
+# Estimate the hours needed to learn a skill
 def _effort(skill):
     data = graph()
     category = get_extractor().category.get(skill, "Other")
@@ -42,6 +44,7 @@ def _with_prerequisites(skills, have):
     prerequisites, needed, stack = graph()["prerequisites"], {}, list(skills)
     while stack:
         skill = stack.pop()
+        # Skip skills already added or already known
         if skill in needed or skill in have:
             continue
         needed[skill] = [p for p in prerequisites.get(skill, []) if p not in have]
@@ -55,6 +58,7 @@ def _topological_order(needed, rank):
     order = []
     while remaining:
         ready = [s for s, deps in remaining.items() if not deps & remaining.keys()]
+        # No skill is ready because of a cycle, so allow all
         if not ready:                      # safety net for an accidental cycle in the JSON
             ready = list(remaining)
         chosen = min(ready, key=lambda s: (rank.get(s, 999), s))
@@ -71,11 +75,13 @@ def generate_roadmap(text, target_role=None, skills=None, missing_skills=None, m
     target_role = target_role or priorities["target_role"] or "General"
     have = set(priorities["candidate_skills"])
     role_path = [s for s in graph()["role_paths"].get(target_role, [])]
+    # Use the missing skills sent by the user
     if missing_skills:                                   # explicit list from the frontend
         wanted = [extractor.canonical(s) for s in missing_skills]
     else:                                                # role path first, then the most valuable gaps
         wanted = [s for s in role_path if s not in have]
         gaps = priorities["priorities"]
+        # Keep only the gaps that matter for this role
         if any(row["role_relevance"] > 0 for row in gaps):        # keep gaps that matter for this role
             gaps = [row for row in gaps if row["role_relevance"] > 0]
         wanted += [row["skill"] for row in gaps if row["skill"] not in wanted]
@@ -102,6 +108,7 @@ def generate_roadmap(text, target_role=None, skills=None, missing_skills=None, m
                                "description": description.format(skill=skill, context=context),
                                "effort_hours": round(hours * share, 1)})
     project = graph()["role_projects"].get(target_role, graph()["role_projects"]["default"])
+    # Add a final portfolio project
     if order:
         milestones.append({"skill": "Portfolio project", "level": "project",
                            "title": f"Portfolio project for {target_role}",

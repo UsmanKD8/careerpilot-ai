@@ -10,6 +10,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from app.ml.preprocessing import tokenize
 
 
+# Create the TF-IDF vectorizer with our settings
 def build_vectorizer(n_docs, **overrides):
     small = n_docs < 100          # tiny sample dataset: keep every term
     params = dict(

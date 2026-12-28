@@ -37,6 +37,7 @@ with SessionLocal() as _db:
     seed_reference_data(_db, get_index())
 
 
+# Give each request a database session that is rolled back, so nothing is saved
 def visitor_db():
     db = SessionLocal()
     db.commit = db.flush      # ids still work, but nothing is kept
@@ -50,6 +51,7 @@ def visitor_db():
 app.dependency_overrides[get_db] = visitor_db
 
 
+# Return details of the jobs kept in the visitor's browser
 @app.post("/api/workspace/jobs", tags=["Workspace"], summary="Job metadata for the browser-held workspace")
 def browser_workspace_jobs(body: WorkspaceIn, db=Depends(visitor_db)):
     db.merge(AppMeta(key="workspace", value=body.model_dump_json(exclude_none=True)))

@@ -35,6 +35,7 @@ def score_resume(text, parsed=None):
     lines = [l for l in text.split("\n") if l.strip()]
     points, tips, missing = {}, {}, []
 
+    # Save the points and tips for one check
     def give(name, value, *suggestions):
         points[name] = int(round(max(0, min(WEIGHTS[name], value))))
         tips[name] = [s for s in suggestions if s]
@@ -43,6 +44,7 @@ def score_resume(text, parsed=None):
     links = any(parsed["links"].values())
     for present, label in ((parsed["email"], "email address"), (parsed["phone"], "phone number"),
                            (links or parsed["location"], "LinkedIn / GitHub link or location")):
+        # Note the missing contact detail
         if not present:
             missing.append(label)
     give("Contact Information", 4 * bool(parsed["email"]) + 3 * bool(parsed["phone"]) + 3 * bool(links or parsed["location"]),
@@ -52,6 +54,7 @@ def score_resume(text, parsed=None):
 
     # 2. Professional summary: full marks for 15+ words.
     summary_words = len((parsed["summary"] or "").split())
+    # No summary was found
     if not summary_words:
         missing.append("professional summary")
     give("Professional Summary", 10 if summary_words >= 15 else 5 if summary_words else 0,
@@ -63,6 +66,7 @@ def score_resume(text, parsed=None):
     has_degree = any(e["degree"] for e in education)
     has_institution = any(e["institution"] for e in education)
     has_year = any(YEAR.search(e["graduation_date"] or "") for e in education)
+    # No education was found
     if not education:
         missing.append("education")
     give("Education", 6 * has_degree + 2 * has_institution + 2 * has_year,
@@ -72,6 +76,7 @@ def score_resume(text, parsed=None):
 
     # 4. Technical skills: 8 or more different skills = full marks. Frequency is ignored on purpose.
     n_skills = len(parsed["technical_skills"])
+    # No technical skills were found
     if not n_skills:
         missing.append("technical skills")
     give("Technical Skills", WEIGHTS["Technical Skills"] * min(n_skills, 8) / 8,
@@ -82,6 +87,7 @@ def score_resume(text, parsed=None):
     detail_lines = sum(len(e["highlights"]) for e in parsed["experience"]) + \
         sum(len(p["highlights"]) for p in parsed["projects"])
     has_section = entries > 0
+    # No experience or projects were found
     if not has_section:
         missing.append("experience or projects")
     give("Experience or Projects", 8 * has_section + 6 * (entries >= 2) + 6 * (detail_lines >= 3),
@@ -102,19 +108,25 @@ def score_resume(text, parsed=None):
     # 8. Structure and readability: start from 10 and subtract for concrete problems.
     structure, notes = 10, []
     sections = parsed["sections_found"]
+    # Subtract points if the resume is too short
     if len(words) < 150:
         structure -= 4; notes.append(f"The resume is very short ({len(words)} words). Aim for roughly 300-700 words.")
+    # Subtract points if the resume is too long
     elif len(words) > 1200:
         structure -= 3; notes.append(f"The resume is long ({len(words)} words). Keep it to one or two pages.")
+    # Subtract points if there are too few sections
     if len(sections) < 3:
         structure -= 3; notes.append("Use clear section headings (Summary, Education, Skills, Projects, Experience).")
+    # Subtract a point if there are no bullet points
     if not any(BULLET.match(l) for l in lines):
         structure -= 1; notes.append("Use bullet points for projects and experience.")
     grams = Counter(" ".join(words[i:i + 4]) for i in range(len(words) - 3))
     repeated = [g for g, c in grams.items() if c >= 3]
+    # Subtract points for repeated phrases
     if repeated:
         structure -= 2; notes.append(f"Repeated phrase: '{repeated[0]}'. Vary your wording.")
     generic = [g for g in GENERIC if g in low]
+    # Subtract points for too many generic phrases
     if len(generic) >= 3:
         structure -= 2; notes.append(f"Generic phrases ({', '.join(generic[:3])}). Replace them with evidence.")
     give("Structure and Readability", structure, *notes)
@@ -137,6 +149,7 @@ def score_resume(text, parsed=None):
 
 def analyze(text, top_n=25, method="hybrid", include_ids=(), filters=None):
     """The report used by POST /api/analyze: skills + quality score + ranked jobs."""
+    # Stop if the resume is empty
     if not text or not text.strip():
         raise AppError("Enter resume text first.", "EMPTY_TEXT")
     parsed = parse_resume(text)

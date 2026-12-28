@@ -53,6 +53,7 @@ _US_METROS = frozenset(name.casefold() for name in (
 ))
 
 
+# Lowercase a value and trim its spaces
 def normalized(value):
     return str(value or "").strip().casefold()
 
@@ -66,22 +67,28 @@ def posting_country(location):
     """Resolve only explicit countries or identifiable US state/metro notation."""
     place = str(location or "").strip()
     parts = [part.strip() for part in place.split(",") if part.strip()]
+    # No location was given
     if not parts:
         return None
+    # Known US city areas
     if normalized(place) in _US_METROS:
         return "United States"
+    # The last part is a known country name
     if normalized(parts[-1]) in _ALIASES:
         return _ALIASES[normalized(parts[-1])]
+    # The last part is a US state code
     if len(parts) > 1 and parts[-1] in _US_STATES:
         return "United States"
     # Countries not in our alias map are left unknown, not guessed from city names.
     return None
 
 
+# Split a job title into words
 def title_terms(value):
     return re.findall(r"\w+(?:[+#]+|(?:\.\w+)*)", normalized(value))
 
 
+# Check whether a job title matches the searched title
 def title_matches(title, value):
     terms = title_terms(value)
     haystack = set(title_terms(title))
@@ -90,32 +97,43 @@ def title_matches(title, value):
 
 def matches_job(job, filters):
     """Apply AND filters; unknown values never silently pass a selected constraint."""
+    # No filters means every job matches
     if not filters:
         return True
     for field in ("category", "experience_level", "employment_type"):
+        # Reject the job if this field is different
         if normalized(filters.get(field)) and normalized(job.get(field)) != normalized(filters[field]):
             return False
+    # Check the country filter
     if normalized(filters.get("country")):
         country = job.get("country")
+        # Reject the job if the country is unknown or different
         if not country or normalized(canonical_country(country)) != normalized(canonical_country(filters["country"])):
             return False
+    # Reject the job if the location is different
     if normalized(filters.get("location")) and normalized(filters["location"]) not in normalized(job.get("location")):
         return False
+    # Reject the job if the title does not match
     if normalized(filters.get("title")) and not title_matches(job.get("title"), filters["title"]):
         return False
+    # Check the remote filter
     if filters.get("remote") is not None:
         actual = job.get("remote")
+        # Reject the job if remote is unknown or different
         if actual is None or bool(actual) != filters["remote"]:
             return False
     return True
 
 
+# Mark which dataset jobs pass the filters
 def dataset_mask(index, filters):
+    # No filters, so allow every job
     if not filters:
         return np.ones(len(index.frame), dtype=bool)
     return np.array([matches_job(row, filters) for row in index.filter_rows], dtype=bool)
 
 
+# Prepare the job fields used for filtering
 def filter_rows(frame):
     columns = ["title", "location", "category", "experience_level", "employment_type", "remote"]
     rows = frame[columns].to_dict(orient="records")
@@ -124,6 +142,7 @@ def filter_rows(frame):
     return rows
 
 
+# Collect the details of a custom or live job
 def custom_metadata(role):
     return {
         "country": canonical_country(role.country) if role.country else posting_country(role.location),
@@ -150,7 +169,9 @@ def custom_metadata(role):
     }
 
 
+# Count the options shown in the filter menus
 def facets(index):
+    # Count how often each value of a field appears
     def counts(field):
         counter = Counter(row[field] for row in index.filter_rows if row[field] is not None)
         return [{"value": value, "count": count} for value, count in sorted(counter.items(), key=lambda item: (-item[1], item[0]))]

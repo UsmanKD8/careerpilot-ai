@@ -37,11 +37,14 @@ def strip_identifiers(text):
     return IDENTIFIERS.sub(" ", text)
 
 
+# Make a lowercase lookup key from tokens
 def _key(tokens):
     return " ".join(t.lower() for t in tokens)
 
 
+# Finds known skills in any text
 class SkillExtractor:
+    # Build the lookup tables from the skill dictionary
     def __init__(self, knowledge_base):
         self.category = {}   # canonical name -> category
         self.forms = {}      # "power bi" -> ("Power BI", exact surface or None)
@@ -54,8 +57,10 @@ class SkillExtractor:
                 for form in [name, *aliases]:
                     self._add(form, name)
 
+    # Add one name or alias of a skill
     def _add(self, form, name):
         tokens = TOKEN.findall(form)
+        # Ignore an empty name
         if not tokens:
             return
         self.forms.setdefault(_key(tokens), (name, form if form in CASE_SENSITIVE else None))
@@ -72,6 +77,7 @@ class SkillExtractor:
     def register_dataset_skill(self, name):
         """Extend the skill dictionary during dataset loading only, never from a request."""
         name = self.canonical(name)
+        # Add a new skill under the category "Other"
         if name not in self.category:
             self.category[name] = "Other"
             self._add(name, name)
@@ -82,9 +88,11 @@ class SkillExtractor:
         out = []
         for m in TOKEN.finditer(text):
             word = m.group()
+            # Split a word like "end.Next" at the dot
             if "." in word and word.lower() not in self.dotted:
                 pos = m.start()
                 for part in word.split("."):
+                    # Skip empty parts
                     if part:
                         out.append((part, pos, pos + len(part)))
                     pos += len(part) + 1
@@ -92,13 +100,17 @@ class SkillExtractor:
                 out.append((word, m.start(), m.end()))
         return out
 
+    # Decide whether a match is really a skill
     def _accept(self, hit, toks, i, n, text):
         name, exact = hit
         surface, start, end = toks[i]
+        # A phrase of two or more words is accepted
         if n > 1:
             return True
+        # The capital letters must match for unclear names
         if exact and surface != exact:
             return False
+        # "C" or "R" needs a programming clue nearby
         if len(surface) == 1:  # "C" or "R": need list punctuation or a programming word nearby
             before, after = text[max(0, start - 2):start].strip()[-1:], text[end:end + 2].strip()[:1]
             nxt = toks[i + 1][0].lower() if i + 1 < len(toks) else ""
@@ -106,8 +118,10 @@ class SkillExtractor:
             line_edge = not text[end:end + 1].strip("\n") or after in ",/|;)" and after != ""
             return bool(line_edge or (before and before in ",/|(:") or nxt in SINGLE_NEXT or prev in SINGLE_PREV)
         nxt = toks[i + 1][0].lower() if i + 1 < len(toks) else ""
+        # "excel at" is a verb, not the software
         if surface == "excel" and nxt in ("at", "in", "as"):   # the verb, not the spreadsheet
             return False
+        # "Go to" is a verb, not the language
         if surface == "Go" and nxt in ("to", "live", "through", "beyond", "above"):
             return False
         return True
@@ -118,11 +132,14 @@ class SkillExtractor:
         i = 0
         while i < len(toks):
             found = None
+            # This word can be the start of a skill
             if toks[i][0].lower() in self.first:
                 for n in range(min(self.max_n, len(toks) - i), 0, -1):
+                    # Skip if the words are not next to each other
                     if any(not GAP.fullmatch(text[toks[j][2]:toks[j + 1][1]]) for j in range(i, i + n - 1)):
                         continue
                     hit = self.forms.get(_key(t[0] for t in toks[i:i + n]))
+                    # A skill was found
                     if hit and self._accept(hit, toks, i, n, text):
                         found = (hit[0], n)
                         break
@@ -133,11 +150,14 @@ class SkillExtractor:
     def _negated(toks, i, text):
         """Basic negation: a negation word earlier in the same clause, within 8 tokens."""
         for j in range(i - 1, max(-1, i - 9), -1):
+            # Stop at the end of the sentence
             if CLAUSE_BREAK.search(text[toks[j][2]:toks[j + 1][1]]):
                 return False
             word = toks[j][0].lower()
+            # Stop at words like "but"
             if word in CONTRAST:
                 return False
+            # A word like "no" means the user lacks the skill
             if word in NEGATIONS:
                 return not (word == "not" and toks[j + 1][0].lower() == "only")
         return False
@@ -147,8 +167,10 @@ class SkillExtractor:
         text = re.sub(r"n['’]t\b", " not", strip_identifiers(text))
         found, negated = {}, set()
         for name, toks, i, n in self._scan(text):
+            # Skip normal words and repeated skills
             if not name or name in found:
                 continue
+            # Save skills the user says they do not have
             if self._negated(toks, i, text):
                 negated.add(name)
                 continue
@@ -161,6 +183,7 @@ class SkillExtractor:
         skills = sorted(found.values(), key=lambda s: s["name"].lower())
         return {"skills": skills, "negated": sorted(negated - set(found))}
 
+    # Return only the skill names
     def names(self, text, include_soft=True):
         return [s["name"] for s in self.extract(text)["skills"] if include_soft or s["type"] == "technical"]
 
@@ -172,10 +195,12 @@ class SkillExtractor:
         return out
 
 
+# Create the skill extractor once and reuse it
 @lru_cache(maxsize=1)
 def get_extractor():
     return SkillExtractor(json.loads(settings.skills_json.read_text(encoding="utf-8")))
 
 
+# Find all skills in a text
 def extract_skills(text):
     return get_extractor().extract(text)

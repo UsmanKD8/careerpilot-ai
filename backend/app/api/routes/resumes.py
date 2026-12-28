@@ -23,18 +23,22 @@ async def extract(request: Request):
     return {"text": text, "filename": filename, "characters": len(text)}
 
 
+# Convert resume text into structured data
 @router.post("/resumes/parse", summary="Parse resume text into structured JSON (not stored)")
 def parse(body: ParseIn):
     return parse_resume(body.text)
 
 
+# Get resume text from plain text or structured data
 def _text_of(body):
     text = body.text or (structured_to_text(body.structured) if body.structured else None)
+    # Stop if the resume is empty
     if not text or not text.strip():
         raise AppError("Provide resume text or structured resume data.", "EMPTY_TEXT")
     return text
 
 
+# Save a new resume with its first version
 @router.post("/resumes", status_code=201, summary="Save a resume (explicit user action)")
 def create_resume(body: ResumeIn, db: Session = Depends(get_db)):
     text = _text_of(body)
@@ -45,26 +49,32 @@ def create_resume(body: ResumeIn, db: Session = Depends(get_db)):
     return to_dict(resume)
 
 
+# List saved resumes with search and sorting
 @router.get("/resumes", summary="List saved resumes")
 def list_resumes(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
                  q: str | None = None, sort: str = "-updated_at", db: Session = Depends(get_db)):
     stmt = select(Resume).where(Resume.user_id == USER_ID)
+    # Search in resume title and text
     if q:
         stmt = stmt.where(Resume.title.ilike(f"%{q}%") | Resume.text.ilike(f"%{q}%"))
     stmt = apply_sort(stmt, Resume, sort, ("title", "created_at", "updated_at"))
     return paginate(db, stmt, page, page_size, lambda r: to_dict(r, exclude=("structured",)))
 
 
+# Return one saved resume
 @router.get("/resumes/{resume_id}")
 def get_resume(resume_id: int, db: Session = Depends(get_db)):
     return to_dict(get_or_404(db, Resume, resume_id, "Resume"))
 
 
+# Update a resume and keep a copy as a new version
 @router.put("/resumes/{resume_id}", summary="Update a resume (keeps the old text as a version)")
 def update_resume(resume_id: int, body: ResumeUpdate, db: Session = Depends(get_db)):
     resume = get_or_404(db, Resume, resume_id, "Resume")
+    # Change the title if a new one is given
     if body.title:
         resume.title = body.title
+    # Change the content and add a new version
     if body.text or body.structured:
         resume.text = _text_of(body)
         resume.structured = body.structured or parse_resume(resume.text)
@@ -73,6 +83,7 @@ def update_resume(resume_id: int, body: ResumeUpdate, db: Session = Depends(get_
     return to_dict(resume)
 
 
+# Delete a resume with its versions and history
 @router.delete("/resumes/{resume_id}", summary="Delete a resume with its versions and analysis history")
 def delete_resume(resume_id: int, db: Session = Depends(get_db)):
     db.delete(get_or_404(db, Resume, resume_id, "Resume"))
@@ -80,6 +91,7 @@ def delete_resume(resume_id: int, db: Session = Depends(get_db)):
     return {"deleted": True, "id": resume_id}
 
 
+# List all versions of a resume
 @router.get("/resumes/{resume_id}/versions")
 def resume_versions(resume_id: int, db: Session = Depends(get_db)):
     resume = get_or_404(db, Resume, resume_id, "Resume")

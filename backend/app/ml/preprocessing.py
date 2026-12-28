@@ -22,6 +22,7 @@ def clean_html(text):
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+# Clean extra spaces and line endings
 def normalize_whitespace(text):
     return re.sub(r"[ \t]+", " ", re.sub(r"\r\n?", "\n", text)).strip()
 

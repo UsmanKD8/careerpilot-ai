@@ -14,6 +14,7 @@ router = APIRouter(prefix="/api/workspace", tags=["Workspace"])
 EMPTY = {"saved": [], "records": {}, "custom": []}
 
 
+# Load the saved workspace, or an empty one
 def load(db):
     # ponytail: one JSON row, replaced whole on every save (what the frontend sends). It is not mirrored
     # into the saved_jobs / applications tables; do that if the analytics endpoints must count it.
@@ -21,6 +22,7 @@ def load(db):
     return json.loads(row.value) if row else dict(EMPTY)
 
 
+# Return the user's bookmarks, applications and custom jobs
 @router.get("", summary="Load the frontend workspace")
 def get_workspace(db: Session = Depends(get_db)):
     return load(db)
@@ -55,6 +57,7 @@ def workspace_jobs(db: Session = Depends(get_db)):
             "missing_ids": [job_id for job_id in ids if job_id not in found]}
 
 
+# Save the whole workspace
 @router.put("", summary="Replace the frontend workspace")
 def save_workspace(body: WorkspaceIn, db: Session = Depends(get_db)):
     db.merge(AppMeta(key="workspace", value=body.model_dump_json(exclude_none=True)))

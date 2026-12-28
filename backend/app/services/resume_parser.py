@@ -59,23 +59,29 @@ MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oc
 # ---------------------------------------------------------------- file -> text
 def extract_text(filename, data):
     """Read PDF / DOCX / TXT bytes. Raises AppError with a specific code for every bad input."""
+    # Reject files over 5 MB
     if len(data) > settings.max_upload_bytes:
         raise AppError("File is larger than 5 MB.", "FILE_TOO_LARGE", 413)
+    # Reject empty files
     if not data:
         raise AppError("The file is empty.", "EMPTY_FILE")
     ext = Path(filename or "").suffix.lower()
+    # Accept only PDF, DOCX and TXT
     if ext not in EXTENSIONS:
         raise AppError("Unsupported file type. Upload a PDF, DOCX or TXT file.", "INVALID_FILE")
     # The content must match the extension (a renamed .exe is rejected).
     if (ext == ".pdf" and not data.lstrip()[:5].startswith(b"%PDF")) or (ext == ".docx" and data[:2] != b"PK"):
         raise AppError(f"This is not a valid {ext[1:].upper()} file.", "CORRUPTED_FILE")
     try:
+        # Read a PDF file
         if ext == ".pdf":
             reader = PdfReader(BytesIO(data))
+            # Password-protected PDFs cannot be read
             if reader.is_encrypted:
                 raise AppError("The PDF is password protected. Remove the password or paste the text.",
                                "PASSWORD_PROTECTED")
             body = "\n".join(page.extract_text() or "" for page in reader.pages)
+        # Read a Word file
         elif ext == ".docx":
             document = Document(BytesIO(data))
             parts = [p.text for p in document.paragraphs]
@@ -91,13 +97,16 @@ def extract_text(filename, data):
         raise AppError("The file is corrupted or cannot be read. Try another file or paste the text.",
                        "CORRUPTED_FILE") from error
     body = clean_text(body)
+    # No text was found, probably a scanned file
     if not body:
         hint = " It looks like a scanned (image-only) PDF: run OCR first or paste the text." if ext == ".pdf" else ""
         raise AppError("No readable text found in the file." + hint, "NO_TEXT")
     return body
 
 
+# Convert the bytes of a text file to text
 def _decode(data):
+    # The file uses UTF-16 encoding
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):          # UTF-16 byte order mark (Notepad "Unicode")
         return data.decode("utf-16", errors="replace")
     try:
@@ -120,11 +129,14 @@ def split_sections(text):
     header, sections, current = [], {}, None
     for line in text.split("\n"):
         match = HEADING.match(line) if len(line) <= 60 or ":" in line[:40] else None
+        # This line is a section heading
         if match and (match.group("rest") is None or len(line.split(":")[0]) <= 40):
             current = next(k for k in SECTIONS if match.group(k))
             sections.setdefault(current, [])
+            # Keep any text written after the heading
             if match.group("rest"):
                 sections[current].append(match.group("rest").strip())
+        # Lines before the first heading belong to the header
         elif current is None:
             header.append(line)
         else:
@@ -138,14 +150,18 @@ def _blocks(lines):
     blocks, current, seen_bullet = [], [], False
     for line in lines:
         is_bullet = bool(BULLET.match(line))
+        # A new entry starts here
         if not line.strip() or (current and seen_bullet and not is_bullet):
+            # Save the previous entry
             if current:
                 blocks.append(current)
             current, seen_bullet = [], False
+            # Skip the empty line
             if not line.strip():
                 continue
         current.append(line)
         seen_bullet = seen_bullet or is_bullet
+    # Save the last entry
     if current:
         blocks.append(current)
     return blocks
@@ -158,8 +174,10 @@ def _month_index(point):
     return year * 12 + month
 
 
+# Find the start date, end date and duration
 def _dates(text):
     match = DATE_RANGE.search(text)
+    # No date range, so use a single year if there is one
     if not match:
         years = YEAR.findall(text)
         return (None, YEAR.search(text).group() if years else None, None)
@@ -170,6 +188,7 @@ def _dates(text):
     return start, ("Present" if current else end), months
 
 
+# Remove the bullet symbol from a line
 def _strip_bullet(line):
     return BULLET.sub("", line).strip()
 
@@ -187,6 +206,7 @@ def _name(header):
     for line in header[:5]:
         line = re.sub(r"\s+", " ", SEPARATORS.split(line)[0]).strip()
         words = line.split()
+        # This line looks like a person's name
         if (2 <= len(words) <= 4 and all(re.fullmatch(r"[^\W\d_][^\W\d_.'-]*\.?", w) for w in words)
                 and all(w[0].isupper() for w in words) and not HEADING.match(line) and not TITLE_WORD.search(line)
                 and not re.search(r"\b(curriculum|vitae|resume|cv)\b", line, re.I)):
@@ -194,16 +214,19 @@ def _name(header):
     return None
 
 
+# Find the location in the header
 def _location(header):
     for line in header[:8]:
         for part in re.split(r"\s*[|•·]\s*|\s{2,}", EMAIL.sub("", URL.sub("", PHONE.sub("", line)))):
             match = re.fullmatch(r"(?:address:\s*|location:\s*)?([A-Z][\w .'-]+,\s*[A-Z][\w .'-]+(?:,\s*[A-Z][\w .'-]+)?)",
                                  part.strip(" ,"), re.I)
+            # This part looks like "City, Country"
             if match and not re.search(r"\d{3,}", part) and not DEGREE.search(part) and len(part) < 60:
                 return match.group(1).strip()
     return None
 
 
+# Find the LinkedIn, GitHub and portfolio links
 def _links(text):
     links = {"linkedin": None, "github": None, "portfolio": None}
     for url in URL.findall(text):
@@ -213,6 +236,7 @@ def _links(text):
     return links
 
 
+# Find the phone number
 def _phone(text):
     for line in text.splitlines():
         line = URL.sub(" ", EMAIL.sub(" ", line))
@@ -221,16 +245,20 @@ def _phone(text):
             # Avoid treating dataset sizes, revenues and other achievement metrics as phone numbers.
             suffix = line[match.end():].lstrip()
             prefix = line[:match.start()].rstrip()
+            # Skip numbers that are amounts or measurements
             if re.match(r"[A-Za-z%]", suffix) or prefix.endswith(("$", "£", "€")):
                 continue
+            # A valid phone number has 9 to 15 digits
             if 9 <= len(digits) <= 15 and not DATE_RANGE.search(match.group()):
                 return match.group().strip()
     return None
 
 
+# Get the education entries
 def _education(lines):
     groups = []                      # one group per degree line (plus the lines that follow it)
     for line in (l for l in lines if l.strip()):
+        # Start a new entry at each degree
         if DEGREE.search(line) or not groups:
             groups.append([])
         groups[-1].append(_strip_bullet(line))
@@ -240,16 +268,19 @@ def _education(lines):
         parts = [p.strip() for p in re.split(r"\s+[|–—]\s+|\s+-\s+|,\s+|\s*\|\s*", text) if p.strip()]
         degree = next((p for p in parts if DEGREE.search(p)), None)
         institution = next((p for p in parts if INSTITUTION.search(p) and p != degree), None)
+        # Split "degree at university" into two parts
         if degree and institution is None and INSTITUTION.search(degree):   # "BS AI at FAST University"
             pieces = re.split(r"\s+(?:at|from)\s+", degree, maxsplit=1, flags=re.I)
             degree, institution = pieces if len(pieces) == 2 else (degree, None)
         start, end, _ = _dates(text)
+        # Save the entry if a degree or institution was found
         if degree or institution:
             entries.append({"degree": degree, "institution": institution, "start_date": start,
                             "graduation_date": end, "details": text})
     return entries
 
 
+# Get the work experience entries
 def _experience(lines):
     entries = []
     for block in _blocks(lines):
@@ -258,9 +289,11 @@ def _experience(lines):
         # An inline role/company/date heading is complete on its first line.
         # For a multiline heading, consider only short label/date lines, not descriptions.
         header, details = head[:1], head[1:]
+        # The heading may continue on the next lines
         if header and len(SEPARATORS.split(header[0])) == 1 and not YEAR.search(header[0]):
             while details and len(header) < 3:
                 line = details[0]
+                # This line is a description, not a heading
                 if (len(line.split()) > 8 or line.endswith((".", "!", "?"))
                         or re.match(r"^(built|created|developed|designed|implemented|managed|led|tested|"
                                     r"analy[sz]ed|improved|automated|worked|responsible|delivered|"
@@ -273,6 +306,7 @@ def _experience(lines):
         parts = [p for p in parts if not YEAR.fullmatch(p)]
         title = next((p for p in parts if TITLE_WORD.search(p)), None)
         company = next((p for p in parts if p != title and not TITLE_WORD.search(p)), None) if title else None
+        # Skip an entry without useful information
         if not (title or start or end or bullets or details):
             continue
         entries.append({"title": title, "company": company, "start_date": start, "end_date": end,
@@ -280,15 +314,18 @@ def _experience(lines):
     return entries
 
 
+# Get the project entries
 def _projects(lines):
     entries = []
     for block in _blocks(lines):
         head = _strip_bullet(block[0])
         name, _, inline = head.partition(":") if ":" in head[:60] else (head, "", "")
+        # Split "name - description" into two parts
         if not inline and re.search(r"\s[–—-]\s", head):
             name, inline = re.split(r"\s[–—-]\s", head, maxsplit=1)
         details = [inline.strip()] if inline.strip() else []
         details += [_strip_bullet(l) for l in block[1:]]
+        # Save the project if it has a name
         if name.strip():
             entries.append({"name": DATE_RANGE.sub("", name).strip(" ()|,"),
                             "description": " ".join(details) or None, "highlights": details})
@@ -311,6 +348,7 @@ def parse_resume(text):
     header, sections = split_sections(text)
     header_text = "\n".join(header)
     name, location = _name(header), _location(header)
+    # Use spaCy if the name or location was not found
     if (name is None or location is None) and _nlp():          # NER fallback, header only
         doc = _nlp()(header_text[:600])
         name = name or next((e.text for e in doc.ents if e.label_ == "PERSON"), None)
@@ -346,6 +384,7 @@ def parse_resume(text):
 # ---------------------------------------------------------------- structured JSON -> text
 def structured_to_text(data):
     """Render a structured resume (from the CV builder) as plain text with standard headings."""
+    # Join the filled values with a "|"
     def join(*values):
         return " | ".join(str(v) for v in values if v)
 
@@ -353,8 +392,10 @@ def structured_to_text(data):
     links = data.get("links") or {}
     lines.append(join(links.get("linkedin"), links.get("github"), links.get("portfolio")))
 
+    # Add a section with its heading
     def section(title, rows):
         rows = [r for r in rows if r]
+        # Skip empty sections
         if rows:
             lines.extend(["", title, *rows])
 

@@ -33,25 +33,32 @@ const templates = [
   { name: "Executive", label: "Executive", detail: "Bold navy nameplate, structured sections", className: "executive" },
 ];
 
+// Check whether an entry has any content
 function nonempty(e: Entry) {
   return Boolean(e.title.trim() || e.subtitle.trim() || e.date.trim() || e.description.trim());
 }
+// Convert old plain text into separate entries
 function parseLegacy(raw: string, kind: Kind): Entry[] {
+  // No text means no entries
   if (!raw.trim()) return [];
   return raw.trim().split(/\n\s*\n/).filter(Boolean).map((block, i) => {
     const [first, ...rest] = block.split(/\r?\n/);
     const parts = first.split(/\s*[·•|]\s*|\s+[–—]\s+/).map(s => s.trim());
     let title = parts[0] || "", subtitle = "", date = "", description = rest.join("\n");
+    // The line has title, subtitle and date
     if (parts.length >= 3) {
       subtitle = parts[1];
       date = parts.slice(2).join(" · ");
+    // The line has only two parts
     } else if (parts.length === 2) {
+      // For projects, move the second part to the description
       if (kind === "projects") description = [parts[1], description].filter(Boolean).join("\n");
       else subtitle = parts[1];
     }
     return { id: `legacy-${kind}-${i}`, title, subtitle, date, description };
   });
 }
+// Get the experience, education and project entries
 function readSections(data: Profile): Sections {
   return {
     experience: data.entries?.experience ?? parseLegacy(data.experience, "experience"),
@@ -59,18 +66,22 @@ function readSections(data: Profile): Sections {
     projects: data.entries?.projects ?? parseLegacy(data.projects, "projects"),
   };
 }
+// Convert entries back to plain text
 function serializeEntries(entries: Entry[]) {
   return entries.filter(nonempty).map(e => [
     [e.title, e.subtitle, e.date].map(v => v.trim()).filter(Boolean).join(" | "),
     e.description.trim(),
   ].filter(Boolean).join("\n")).join("\n\n");
 }
+// Shorten a link for display
 function cleanLink(s?: string) {
   return s?.trim() || "";
 }
+// Split the skills text into a list
 function skillsList(value: string) {
   return Array.from(new Map(value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).map(s => [s.toLowerCase(), s])).values());
 }
+// Convert the whole CV to plain text for analysis
 export function profileText(data: Profile) {
   const sections = readSections(data);
   const header = [data.name, data.title, data.email, data.phone, data.location, cleanLink(data.linkedin), cleanLink(data.website)].map(s => s?.trim()).filter(Boolean).join("\n");
@@ -83,17 +94,21 @@ export function profileText(data: Profile) {
   ].filter(([, content]) => content).map(([heading, content]) => heading + "\n" + content);
   return [header, ...body].filter(Boolean).join("\n\n");
 }
+// Create an empty entry
 function newEntry(): Entry {
   return { id: globalThis.crypto?.randomUUID?.() ?? `entry-${Date.now()}-${Math.random()}`, title: "", subtitle: "", date: "", description: "" };
 }
+// Show a description with paragraphs and bullets
 function Description({ value }: { value: string }) {
   const lines = value.trim().split(/\r?\n/);
   const chunks: { bullet: boolean; lines: string[] }[] = [];
   for (const line of lines) {
+    // Skip empty lines
     if (!line.trim()) continue;
     const bullet = /^\s*[-•*]\s+/.test(line);
     const text = bullet ? line.replace(/^\s*[-•*]\s+/, "") : line.trim();
     const last = chunks[chunks.length - 1];
+    // Add the line to the same group if its type matches
     if (last?.bullet === bullet) last.lines.push(text);
     else chunks.push({ bullet, lines: [text] });
   }
@@ -101,6 +116,7 @@ function Description({ value }: { value: string }) {
     <ul key={i}>{chunk.lines.map((line, n) => <li key={n}>{line}</li>)}</ul> :
     chunk.lines.map((line, n) => <p key={`${i}-${n}`}>{line}</p>))}</div>;
 }
+// Show the live CV preview
 function ResumePreview({ data, template, sections }: { data: Profile; template: string; sections: Sections }) {
   const style = templates.find(t => t.name === template) ?? templates[0];
   const contacts = [data.email, data.phone, data.location, data.linkedin, data.website].map(v => v?.trim()).filter(Boolean);
@@ -130,27 +146,34 @@ function ResumePreview({ data, template, sections }: { data: Profile; template: 
     </div>
   </article>;
 }
+// Show a small picture of a CV template
 function TemplateThumbnail({ variant }: { variant: string }) {
   return <span className={`cv-mini cv-mini-${variant}`} aria-hidden="true">
     <span className="cv-mini-heading" /><span className="cv-mini-sub" />
     {[0, 1, 2].map(i => <span className="cv-mini-section" key={i}><b /><i /><i style={{ width: i === 1 ? "62%" : "82%" }} /></span>)}
   </span>;
 }
+// The main CV builder screen
 export function CVBuilder({ data, edit, template, choose, step, change, gaps, onAnalyze, onBlank, onSample }: Props) {
   const sections = readSections(data);
   const activeStep = Math.max(0, Math.min(tabs.length - 1, step));
   const [newSkill, setNewSkill] = useState("");
   const [previewOnly, setPreviewOnly] = useState(false);
   const [notice, setNotice] = useState("");
+  // Update one field of the CV
   const setField = (field: "name" | "title" | "email" | "phone" | "location" | "linkedin" | "website" | "summary" | "skills", value: string) => edit({ ...data, [field]: value });
+  // Save the changed entries of a section
   const saveEntries = (kind: Kind, list: Entry[]) => {
     const entries = { ...sections, [kind]: list };
     edit({ ...data, entries, experience: serializeEntries(entries.experience), education: serializeEntries(entries.education), projects: serializeEntries(entries.projects) });
   };
+  // Update one field of an entry
   const update = (kind: Kind, id: string, field: keyof Omit<Entry, "id">, value: string) =>
     saveEntries(kind, sections[kind].map(entry => entry.id === id ? { ...entry, [field]: value } : entry));
+  // Add new skills to the CV
   const addSkill = (raw: string) => {
     const skills = skillsList([data.skills, raw].filter(Boolean).join(", "));
+    // Ignore empty input
     if (!raw.trim()) return;
     setField("skills", skills.join(", "));
     setNewSkill("");
@@ -162,13 +185,17 @@ export function CVBuilder({ data, edit, template, choose, step, change, gaps, on
     sections.education.some(nonempty),
     skillsList(data.skills).length > 0,
   ].filter(Boolean).length;
+  // Print the CV or save it as a PDF
   const exportPdf = () => {
+    // A name is required before exporting
     if (!data.name.trim()) { setNotice("Add your name before exporting."); change(0); setPreviewOnly(false); return; }
     setNotice("");
     window.print();
   };
+  // Download the CV as a text file
   const downloadText = () => {
     const body = profileText(data);
+    // Nothing to download
     if (!body) return;
     const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
@@ -177,6 +204,7 @@ export function CVBuilder({ data, edit, template, choose, step, change, gaps, on
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 500);
   };
+  // Show the form for editing the entries of a section
   const entryEditor = (kind: Kind) => {
     const info = labels[kind];
     return <>

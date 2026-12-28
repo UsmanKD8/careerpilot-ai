@@ -7,8 +7,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 def _load_env(path):
     """Tiny .env reader so we do not need an extra dependency."""
+    # Read the .env file only if it exists
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
+            # Skip comments and lines without a value
             if "=" in line and not line.lstrip().startswith("#"):
                 key, value = line.split("=", 1)
                 os.environ.setdefault(key.strip(), value.strip().strip('"'))
@@ -17,7 +19,9 @@ def _load_env(path):
 _load_env(BASE_DIR / ".env")
 
 
+# All application settings in one place
 class Settings:
+    # Read every setting from the environment or use its default
     def __init__(self):
         env = os.environ.get
         self.data_dir = BASE_DIR / "data"
