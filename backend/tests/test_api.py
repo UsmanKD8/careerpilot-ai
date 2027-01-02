@@ -107,10 +107,10 @@ def test_static_job_routes_win_over_dynamic_ones(client):
 # ---- recommendations, gap, simulator
 def test_recommendations_and_compare(client):
     hybrid = client.post("/api/recommendations", json={"text": DEMO, "top_n": 5}).json()
-    assert hybrid["method_used"] == "hybrid" and hybrid["weights"] == {"skill_coverage": 0.6, "tfidf": 0.4}
+    assert hybrid["method_used"] == "hybrid" and hybrid["weights"] == {"skill_coverage": 0.4, "tfidf": 0.6}
     assert hybrid["jobs"][0]["title"] == "Data Analyst"
     job = hybrid["jobs"][0]
-    assert job["match_pct"] == pytest.approx(0.6 * job["coverage_pct"] + 0.4 * job["similarity_pct"], abs=0.02)
+    assert job["match_pct"] == pytest.approx(0.4 * job["skill_pct"] + 0.6 * job["text_pct"], abs=0.02)
     filtered = client.post("/api/recommendations", json={"text": DEMO, "filters": {"category": "Mobile Developer"}}).json()
     assert filtered["jobs"] and all(j["category"] == "Mobile Developer" for j in filtered["jobs"])
     edited = client.post("/api/recommendations", json={"text": DEMO, "skills": ["Figma", "Prototyping", "UX Research"]}).json()
@@ -118,6 +118,15 @@ def test_recommendations_and_compare(client):
     compare = client.post("/api/recommendations/compare", json={"text": DEMO, "top_n": 5}).json()
     assert set(compare["methods"]) == {"tfidf", "hybrid", "semantic"}
     assert compare["methods"]["semantic"]["method_used"] == "hybrid"   # optional model not installed in tests
+
+
+def after_formula(client, job_id, added):
+    """The same score, calculated here from the two parts of the formula."""
+    from app.services import job_matcher as m
+    index, skills = m.get_index(), m.candidate_skills(DEMO, added)
+    scores = m.score_all(index, DEMO, skills, "hybrid", added)
+    i = index.row(job_id)
+    return pytest.approx(40 * scores["skill"][i] + 60 * scores["text"][i], abs=0.02)
 
 
 def test_mandatory_demo_scenario(client):
@@ -135,9 +144,9 @@ def test_mandatory_demo_scenario(client):
     assert sim["newly_matched_skills"] == ["SQL"] and sim["remaining_missing_skills"] == []
     assert sim["original_match_pct"] == before["match_pct"]
     # the new score is recalculated by the engine, not hard-coded
-    assert sim["simulated_match_pct"] == pytest.approx(60 + 0.4 * sim["simulated_similarity_pct"], abs=0.02)
+    assert after_formula(client, before["id"], ["SQL"]) == sim["simulated_match_pct"]
     assert sim["improvement_points"] == pytest.approx(sim["simulated_match_pct"] - sim["original_match_pct"], abs=0.01)
-    assert sim["improvement_points"] >= 10
+    assert sim["improvement_points"] > 0
 
     after = next(j for j in client.post("/api/analyze", json={"text": DEMO + " Also SQL."}).json()["jobs"] if j["title"] == "Data Analyst")
     assert after["coverage_pct"] == 100 and after["missing"] == [] and after["match_pct"] > before["match_pct"]
@@ -340,7 +349,7 @@ def test_custom_job_is_scored_with_the_same_formula(client):
     assert job["required"] == ["ROS", "Python", "C++"]              # known skills are canonicalised
     assert job["matched"] == ["ROS", "Python"] and job["missing"] == ["C++"]   # unknown skill found by word search
     assert job["coverage_pct"] == pytest.approx(66.67, abs=0.01)
-    expected = settings.w_skill * job["coverage_pct"] + settings.w_tfidf * job["similarity_pct"]
+    expected = settings.w_skill * job["skill_pct"] + settings.w_tfidf * job["text_pct"]
     assert job["match_pct"] == pytest.approx(expected, abs=0.02)
     assert report["jobs"] == sorted(report["jobs"], key=lambda j: -j["match_pct"])
     assert "ROS" not in client.post("/api/analyze", json={"text": "ROS and Python"}).json()["skills"]   # no global state

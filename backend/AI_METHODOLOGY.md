@@ -1,5 +1,7 @@
 # CareerPilot AI: AI methodology
 
+> **Update, 2 January 2027.** The hybrid formula in section 9 (0.60 x coverage + 0.40 x cosine) was replaced. The new one is 0.40 x skill score (rare skills weigh more, smoothing 10) + 0.60 x text score (pseudo-relevance feedback from 10 jobs, relative to the best job), with a shortlist of 50. It was chosen on 16 tuning CVs and measured once on 24 other CVs: NDCG@10 0.636, against 0.406 for the old formula and 0.646 for TF-IDF. Reproduce with `python scripts/tune_ranking.py`. Sections 9 to 13 describe the older version.
+
 Every number in this document was measured by the scripts in this repository on the development laptop (CPU only). To reproduce: `python scripts\evaluate_models.py` and `python scripts\benchmark.py`. Full tables: `artifacts/evaluation/report.md`, `artifacts/benchmark.json`.
 
 ## 1. Problem statement

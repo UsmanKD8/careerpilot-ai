@@ -35,7 +35,7 @@ def skill_priorities(text, top_n=25, target_role=None, skills=None):
         for skill in job["missing"]:
             entry = stats.setdefault(skill, {"count": 0, "gain": 0.0})
             entry["count"] += 1
-            entry["gain"] += settings.w_skill * 100 / len(job["required"])
+            entry["gain"] += settings.w_skill * 100 * index.weighted_coverage([skill], job["required"])
     max_gain = max((s["gain"] / s["count"] for s in stats.values()), default=1.0)
     ranked = []
     for skill, entry in stats.items():
@@ -71,7 +71,6 @@ def skill_gap(text, job_id, top_n=25, skills=None):
     job = job_result(index, i, have, score_all(index, text or " ".join(have), have, "hybrid"), full=False)
     priorities = skill_priorities(text or " ".join(have), top_n, job["category"], skills)
     by_skill = {row["skill"]: row for row in priorities["priorities"]}
-    n_required = max(1, len(job["required"]))
     missing = []
     for skill in job["missing"]:
         row = by_skill.get(skill, {})
@@ -80,7 +79,7 @@ def skill_gap(text, job_id, top_n=25, skills=None):
                         "jobs_considered": priorities["jobs_considered"],
                         "frequency": row.get("frequency", 0.0),
                         "role_relevance": row.get("role_relevance", 0.0),
-                        "match_gain_points_for_this_job": round(settings.w_skill * 100 / n_required, 2),
+                        "match_gain_points_for_this_job": round(settings.w_skill * 100 * index.weighted_coverage([skill], job["required"]), 2),
                         "priority_score": row.get("priority_score", 0.0)})
     missing.sort(key=lambda r: (-r["priority_score"], r["skill"]))
     for position, row in enumerate(missing, 1):

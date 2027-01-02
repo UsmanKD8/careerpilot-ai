@@ -670,15 +670,19 @@ def score_local(rows, text):
         matrix = index.vectorizer.transform([job_text(row["title"], row["description"], row["required"]) for row in rows])
         resume = index.vectorizer.transform([text])
         sims = np.clip((matrix @ resume.T).toarray().ravel(), 0, 1)
-        for row, sim in zip(rows, sims):
+        query, _, best = index.text_query(text)
+        texts = np.clip(np.asarray(matrix @ query).ravel() / best, 0, 1)
+        for row, sim, text_score in zip(rows, sims, texts):
             req = row["required"]
             matched = [skill for skill in req if skill in have]
             missing = [skill for skill in req if skill not in have]
             coverage = len(matched) / len(req) if req else None
-            final = float(hybrid_score([coverage if coverage is not None else np.nan], [sim],
+            skill = index.weighted_coverage(matched, req)
+            final = float(hybrid_score([skill], [text_score],
                                        settings.w_skill, settings.w_tfidf)[0])
             row.update(matched=matched, missing=missing, coverage_pct=round(100*coverage, 2) if coverage is not None else None,
-                       similarity_pct=round(100*float(sim), 2), match_pct=round(100*final, 2))
+                       similarity_pct=round(100*float(sim), 2), text_pct=round(100*float(text_score), 2),
+                       skill_pct=round(100*skill, 2) if req else None, match_pct=round(100*final, 2))
         return None
     except (ValueError, RuntimeError, OSError):
         return "Local matching was unavailable; listings remain visible without scores."

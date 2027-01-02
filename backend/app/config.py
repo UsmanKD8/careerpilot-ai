@@ -38,14 +38,15 @@ class Settings:
         self.max_upload_bytes = 5 * 1024 * 1024
         self.cors_origins = env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
         # Hybrid matching weights (configurable, must sum to 1).
-        self.w_skill = float(env("W_SKILL", 0.60))
-        self.w_tfidf = float(env("W_TFIDF", 0.40))
+        self.w_skill = float(env("W_SKILL", 0.40))
+        self.w_tfidf = float(env("W_TFIDF", 0.60))
         # Experimental semantic hybrid weights.
         self.w_sem = float(env("W_SEM", 0.40))
         self.w_sem_tfidf = float(env("W_SEM_TFIDF", 0.25))
         self.w_sem_skill = float(env("W_SEM_SKILL", 0.35))
         # Shortlist size: the hybrid formulas re-rank only the N most text-similar jobs (0 = score all jobs).
-        self.candidate_pool = int(env("CANDIDATE_POOL", 200))
+        self.candidate_pool = int(env("CANDIDATE_POOL", 50))
+        self.semantic_pool = int(env("SEMANTIC_POOL", 200))
         self.semantic_model = env("SEMANTIC_MODEL", "all-MiniLM-L6-v2")
         self.gemini_api_key = env("GEMINI_API_KEY", "")
         self.gemini_model = env("GEMINI_MODEL", "gemini-2.5-flash")

@@ -108,6 +108,8 @@ export type Ranked = {
   is_recommendation?: boolean;
   coverage_pct: number;
   similarity_pct: number;
+  skill_pct?: number;
+  text_pct?: number;
   semantic_pct?: number;
   method?: MatchMethod;
   match_pct: number;

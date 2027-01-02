@@ -15,8 +15,8 @@ def _weighted(parts):
     return np.clip(np.divide(total, weight_sum, out=np.zeros_like(total), where=weight_sum > 0), 0.0, 1.0)
 
 
-def hybrid_score(coverage, similarity, w_skill=0.60, w_tfidf=0.40):
-    """Final Match = 0.60 x Skill Coverage + 0.40 x Cosine Similarity."""
+def hybrid_score(coverage, similarity, w_skill=0.40, w_tfidf=0.60):
+    """Final Match = 0.40 x weighted skill score + 0.60 x relative text score."""
     return _weighted([(w_skill, coverage), (w_tfidf, similarity)])
 
 

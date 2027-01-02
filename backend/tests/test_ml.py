@@ -43,7 +43,7 @@ def test_scoring_is_deterministic():
 
 # ---- formulas
 def test_hybrid_formula_and_bounds():
-    assert scoring.hybrid_score(np.array([0.75]), np.array([0.5]))[0] == pytest.approx(0.65)
+    assert scoring.hybrid_score(np.array([0.75]), np.array([0.5]))[0] == pytest.approx(0.60)
     assert scoring.hybrid_score(np.array([1.0]), np.array([1.0]))[0] == 1.0
     assert scoring.hybrid_score(np.array([0.0]), np.array([0.0]))[0] == 0.0
     assert scoring.hybrid_score(np.array([np.nan]), np.array([0.4]))[0] == pytest.approx(0.4)   # no required skills
@@ -139,13 +139,13 @@ def test_ranking_metrics():
 def test_shortlist_then_rerank_keeps_the_formula(index, monkeypatch):
     """With a small shortlist, only the most text-similar jobs are ranked, by the unchanged formula."""
     from app.config import settings
-    everything = job_matcher.recommend(DEMO, "tfidf", 24)["jobs"]
+    everything = sorted(job_matcher.recommend(DEMO, "hybrid", 24)["jobs"], key=lambda j: -j["text_pct"])
     monkeypatch.setattr(settings, "candidate_pool", 5)
     result = job_matcher.recommend(DEMO, "hybrid", 24)
     assert len(result["jobs"]) == 5 and "shortlisted" in result["ranking_strategy"]
     assert {j["id"] for j in result["jobs"]} == {j["id"] for j in everything[:5]}
     for job in result["jobs"]:
-        assert job["match_pct"] == pytest.approx(0.6 * job["coverage_pct"] + 0.4 * job["similarity_pct"], abs=0.02)
+        assert job["match_pct"] == pytest.approx(0.4 * job["skill_pct"] + 0.6 * job["text_pct"], abs=0.02)
 
 
 def test_quality_does_not_award_education_or_experience_for_keywords_only():

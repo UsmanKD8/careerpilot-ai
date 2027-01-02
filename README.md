@@ -15,7 +15,7 @@ CV analysis and job recommendation system. Artificial Intelligence course projec
 
 ## Methods
 
-Dictionary-based skill extraction, TF-IDF, cosine similarity, a hybrid score (60% skill coverage + 40% text similarity) and K-Means clustering. Details and measured results: [backend/AI_METHODOLOGY.md](backend/AI_METHODOLOGY.md).
+Dictionary-based skill extraction, TF-IDF, cosine similarity, a hybrid score (40% weighted skill score + 60% text score) and K-Means clustering. Details and measured results: [backend/AI_METHODOLOGY.md](backend/AI_METHODOLOGY.md).
 
 ## Folders
 

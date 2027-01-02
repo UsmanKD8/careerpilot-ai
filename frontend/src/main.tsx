@@ -1018,7 +1018,7 @@ function App({
                 <div className="row mb-5"><div><span className="eyebrow">DISCOVER & COMPARE</span><h2>Historical job archive</h2><p className="subtle">Rank historical postings against your CV. Current feed listings are kept separate in Live discovery.</p></div><button className="primary" onClick={()=>show("add")}><Plus/> Add current job</button></div>
                 <div className="search-summary"><div><strong>{preferenceLabel(preferences)}</strong><small>{report?.candidate_jobs!==undefined ? report.candidate_jobs.toLocaleString()+" eligible archive postings before ranking" : "Set a preferred location and target role."}</small></div><button className="secondary" onClick={()=>togglePrefs(!showPrefs)}><SlidersHorizontal/>{showPrefs?"Hide":"Edit"} preferences</button></div>
                 {(showPrefs || !prefConfigured) && <Preferences key={JSON.stringify(preferences)} value={preferences} onApply={applyPreferences} facets={facets}/>}
-                <div className="match-method"><label>Match model<select value={method} onChange={e=>setMethod(e.target.value as MatchMethod)}><option value="hybrid">Hybrid · skills + TF-IDF (recommended)</option><option value="tfidf">TF-IDF · text similarity</option><option value="semantic">Semantic hybrid · MiniLM + skills</option></select></label><small>{method==="semantic"?"Local MiniLM model compares meaning plus words and skills. First run can take several seconds; fallback is disclosed.":method==="tfidf"?"Text similarity alone, without skill-coverage weighting.":"60% skill coverage + 40% text similarity; transparent and fast."}</small>{report?.note && <p role="status">{report.note}</p>}</div>
+                <div className="match-method"><label>Match model<select value={method} onChange={e=>setMethod(e.target.value as MatchMethod)}><option value="hybrid">Hybrid · skills + TF-IDF (recommended)</option><option value="tfidf">TF-IDF · text similarity</option><option value="semantic">Semantic hybrid · MiniLM + skills</option></select></label><small>{method==="semantic"?"Local MiniLM model compares meaning plus words and skills. First run can take several seconds; fallback is disclosed.":method==="tfidf"?"Text similarity alone, without skill-coverage weighting.":"40% skill score (rare skills count more) + 60% text score; transparent and fast."}</small>{report?.note && <p role="status">{report.note}</p>}</div>
                 {facetsError && <p role="alert">Could not load archive coverage. <button onClick={()=>{setFacetsError("");loadFacets()}} className="link">Retry</button></p>}
               </>}
               {page===5 && missingWorkspaceIds.some(id=>saved.includes(id)) && <p className="missing-info">Some bookmarked postings are no longer in the imported dataset; their IDs are retained.</p>}
@@ -1094,8 +1094,8 @@ function App({
                 <Gauge score={Math.round(focus.score)} />
                 <p className="center">Matching algorithm: {focus.method?.toUpperCase() || "HYBRID"}{focus.semantic_pct!==undefined ? " · Semantic similarity "+focus.semantic_pct+"%" : ""}</p>
                 <p className="center">
-                  Skill coverage {focus.coverage_pct}% · Text similarity{" "}
-                  {focus.similarity_pct}%
+                  Skill score {focus.skill_pct ?? focus.coverage_pct}% × 0.40 + text score{" "}
+                  {focus.text_pct ?? focus.similarity_pct}% × 0.60
                 </p>
                 <p className="center">
                   {focus.skills.length - focus.missing.length} of{" "}
@@ -1344,7 +1344,7 @@ function App({
                 <h3>{selected.score}% match</h3>
                 <p>
                   {selected.explanation ||
-                    `60% skill coverage (${selected.coverage_pct}%) + 40% TF-IDF cosine similarity (${selected.similarity_pct}%).`}{" "}
+                    `40% skill score (${selected.skill_pct ?? selected.coverage_pct}%) + 60% text score (${selected.text_pct ?? selected.similarity_pct}%).`}{" "}
                   This score compares text and skills, not hiring likelihood.
                 </p>
                 {list.some(

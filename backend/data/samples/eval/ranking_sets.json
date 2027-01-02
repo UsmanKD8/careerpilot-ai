@@ -1,0 +1,333 @@
+{
+ "_about": "Fictional CVs. Written with an AI assistant before any score was computed; not checked by recruiters.",
+ "tuning": [
+  {
+   "id": "tune_1",
+   "label": "Data Analyst",
+   "resume": "Statistics graduate. Cleaned survey data in Excel and SQL and built Power BI dashboards for weekly sales. Used Python and pandas for reports and presented trends to managers.",
+   "category_relevance": {
+    "Data Analyst": 2,
+    "Business Analyst": 1,
+    "Data Scientist": 1,
+    "Data Engineer": 1
+   }
+  },
+  {
+   "id": "tune_2",
+   "label": "Data Engineer",
+   "resume": "Built ETL pipelines with Apache Spark, Airflow and Python. Loaded data into Snowflake and a PostgreSQL data warehouse and monitored data quality checks.",
+   "category_relevance": {
+    "Data Engineer": 2,
+    "Database Administrator": 1,
+    "Cloud Engineer": 1,
+    "Backend Developer": 1
+   }
+  },
+  {
+   "id": "tune_3",
+   "label": "Machine Learning Engineer",
+   "resume": "Trained and deployed machine learning models with TensorFlow and Scikit-learn. Built feature pipelines, tracked experiments and served models with Docker and Kubernetes.",
+   "category_relevance": {
+    "Machine Learning Engineer": 2,
+    "AI Engineer": 1,
+    "Data Scientist": 1,
+    "NLP Engineer": 1,
+    "Computer Vision Engineer": 1
+   }
+  },
+  {
+   "id": "tune_4",
+   "label": "Frontend Developer",
+   "resume": "Developed responsive pages with HTML, CSS, JavaScript and React. Converted Figma designs into reusable components and improved page speed and accessibility.",
+   "category_relevance": {
+    "Frontend Developer": 2,
+    "Full Stack Developer": 1,
+    "UI/UX Designer": 1,
+    "Software Engineer": 1
+   }
+  },
+  {
+   "id": "tune_5",
+   "label": "Backend Developer",
+   "resume": "Wrote REST APIs in Java with Spring Boot and MySQL. Designed database schemas, added caching with Redis and wrote unit tests for microservices.",
+   "category_relevance": {
+    "Backend Developer": 2,
+    "Software Engineer": 1,
+    "Full Stack Developer": 1,
+    "Python Developer": 1
+   }
+  },
+  {
+   "id": "tune_6",
+   "label": "Mobile Developer",
+   "resume": "Created Android apps in Kotlin and iOS screens in Swift. Published two apps, connected REST APIs and fixed crashes reported by users.",
+   "category_relevance": {
+    "Mobile Developer": 2,
+    "Software Engineer": 1,
+    "Frontend Developer": 1
+   }
+  },
+  {
+   "id": "tune_7",
+   "label": "DevOps Engineer",
+   "resume": "Automated builds with Jenkins and GitHub Actions. Managed Kubernetes clusters, Terraform scripts and monitoring with Prometheus and Grafana on Linux servers.",
+   "category_relevance": {
+    "DevOps Engineer": 2,
+    "Cloud Engineer": 1,
+    "Software Engineer": 1
+   }
+  },
+  {
+   "id": "tune_8",
+   "label": "Cybersecurity Analyst",
+   "resume": "Monitored SIEM alerts, investigated incidents and ran vulnerability scans. Familiar with firewalls, network security, risk assessment and the NIST framework.",
+   "category_relevance": {
+    "Cybersecurity Analyst": 2,
+    "IT Support": 1,
+    "Cloud Engineer": 1
+   }
+  },
+  {
+   "id": "tune_9",
+   "label": "QA Engineer",
+   "resume": "Wrote test cases and automated regression tests with Selenium and Java. Logged defects in Jira and worked with developers in Agile sprints.",
+   "category_relevance": {
+    "QA Engineer": 2,
+    "Software Engineer": 1
+   }
+  },
+  {
+   "id": "tune_10",
+   "label": "UI/UX Designer",
+   "resume": "Designed wireframes and interactive prototypes in Figma and Adobe XD. Ran user research sessions and usability tests and kept a design system.",
+   "category_relevance": {
+    "UI/UX Designer": 2,
+    "Frontend Developer": 1,
+    "Product Manager": 1
+   }
+  },
+  {
+   "id": "tune_11",
+   "label": "Product Manager",
+   "resume": "Owned the product roadmap for a payments app. Interviewed customers, wrote user stories, prioritised the backlog and measured adoption with the engineering team.",
+   "category_relevance": {
+    "Product Manager": 2,
+    "Project Manager": 1,
+    "Business Analyst": 1
+   }
+  },
+  {
+   "id": "tune_12",
+   "label": "Project Manager",
+   "resume": "Planned project schedules, budgets and risks for construction and IT projects. Led meetings with stakeholders and tracked progress in Microsoft Project.",
+   "category_relevance": {
+    "Project Manager": 2,
+    "Product Manager": 1,
+    "Business Analyst": 1
+   }
+  },
+  {
+   "id": "tune_13",
+   "label": "Marketing",
+   "resume": "Ran social media campaigns and email marketing. Wrote content, improved SEO and reported campaign results with Google Analytics.",
+   "category_relevance": {
+    "Marketing": 2,
+    "Sales": 1
+   }
+  },
+  {
+   "id": "tune_14",
+   "label": "Sales",
+   "resume": "Managed a territory of business customers, made cold calls, presented products and negotiated contracts. Used Salesforce CRM and exceeded the sales quota.",
+   "category_relevance": {
+    "Sales": 2,
+    "Marketing": 1
+   }
+  },
+  {
+   "id": "tune_15",
+   "label": "Finance & Accounting",
+   "resume": "Prepared monthly financial statements, bank reconciliations and tax files. Handled accounts payable and receivable in QuickBooks and supported the audit.",
+   "category_relevance": {
+    "Finance & Accounting": 2,
+    "Business Analyst": 1
+   }
+  },
+  {
+   "id": "tune_16",
+   "label": "IT Support",
+   "resume": "Solved hardware, printer and network problems for office users. Installed Windows, managed Active Directory accounts and answered help desk tickets.",
+   "category_relevance": {
+    "IT Support": 2,
+    "Cybersecurity Analyst": 1,
+    "Database Administrator": 1
+   }
+  }
+ ],
+ "test": [
+  {
+   "id": "test_1",
+   "label": "Data Analyst",
+   "resume": "Economics student who likes numbers. Analysed hospital waiting times with SQL queries, made Tableau charts and explained the findings in a short presentation. Good with Excel pivot tables.",
+   "category_relevance": {
+    "Data Analyst": 2,
+    "Business Analyst": 1,
+    "Data Scientist": 1,
+    "Data Engineer": 1
+   }
+  },
+  {
+   "id": "test_2",
+   "label": "Data Scientist",
+   "resume": "Used regression, clustering and hypothesis testing in Python to predict customer churn. Comfortable with statistics, R, experiments and explaining models to business teams.",
+   "category_relevance": {
+    "Data Scientist": 2,
+    "Machine Learning Engineer": 1,
+    "Data Analyst": 1,
+    "AI Engineer": 1
+   }
+  },
+  {
+   "id": "test_3",
+   "label": "Data Engineer",
+   "resume": "Moved nightly batch jobs to Azure Data Factory and Databricks. Modelled tables for analytics, wrote SQL and Python transformations and documented data lineage.",
+   "category_relevance": {
+    "Data Engineer": 2,
+    "Database Administrator": 1,
+    "Cloud Engineer": 1,
+    "Backend Developer": 1
+   }
+  },
+  {
+   "id": "test_4",
+   "label": "AI Engineer",
+   "resume": "Built a question answering assistant with large language models, LangChain and vector search. Evaluated prompts, fine-tuned transformers in PyTorch and exposed the model through FastAPI.",
+   "category_relevance": {
+    "AI Engineer": 2,
+    "Machine Learning Engineer": 1,
+    "Data Scientist": 1,
+    "NLP Engineer": 1,
+    "Computer Vision Engineer": 1
+   }
+  },
+  {
+   "id": "test_5",
+   "label": "Full Stack Developer",
+   "resume": "Made a booking website with React, Node.js, Express and MongoDB. Wrote both the user interface and the APIs, added login and deployed it on AWS.",
+   "category_relevance": {
+    "Full Stack Developer": 2,
+    "Frontend Developer": 1,
+    "Backend Developer": 1,
+    "Software Engineer": 1
+   }
+  },
+  {
+   "id": "test_6",
+   "label": "Backend Developer",
+   "resume": "Three years of server side work with C#, .NET Core and SQL Server. Built web APIs, message queues and background services and reviewed code.",
+   "category_relevance": {
+    "Backend Developer": 2,
+    "Software Engineer": 1,
+    "Full Stack Developer": 1,
+    "Python Developer": 1
+   }
+  },
+  {
+   "id": "test_7",
+   "label": "Mobile Developer",
+   "resume": "Flutter and Dart developer. Released a delivery app for Android and iPhone with maps, push notifications and offline storage.",
+   "category_relevance": {
+    "Mobile Developer": 2,
+    "Software Engineer": 1,
+    "Frontend Developer": 1
+   }
+  },
+  {
+   "id": "test_8",
+   "label": "Cloud Engineer",
+   "resume": "Migrated company servers to AWS. Configured EC2, S3, VPC networks and IAM roles, wrote Terraform templates and reduced the monthly cloud bill.",
+   "category_relevance": {
+    "Cloud Engineer": 2,
+    "DevOps Engineer": 1,
+    "IT Support": 1
+   }
+  },
+  {
+   "id": "test_9",
+   "label": "Cybersecurity Analyst",
+   "resume": "Tested web applications for weaknesses, wrote penetration testing reports and helped teams to patch systems. Studied encryption, access control and incident response.",
+   "category_relevance": {
+    "Cybersecurity Analyst": 2,
+    "IT Support": 1,
+    "Cloud Engineer": 1
+   }
+  },
+  {
+   "id": "test_10",
+   "label": "Database Administrator",
+   "resume": "Looked after Oracle and SQL Server databases. Planned backups and recovery, tuned slow queries, managed user permissions and upgraded versions.",
+   "category_relevance": {
+    "Database Administrator": 2,
+    "Data Engineer": 1,
+    "IT Support": 1
+   }
+  },
+  {
+   "id": "test_11",
+   "label": "QA Engineer",
+   "resume": "Manual and API tester. Used Postman and Cypress, prepared test plans, checked releases and reported bugs with clear steps.",
+   "category_relevance": {
+    "QA Engineer": 2,
+    "Software Engineer": 1
+   }
+  },
+  {
+   "id": "test_12",
+   "label": "UI/UX Designer",
+   "resume": "Graphic design graduate who moved to digital products. Drew user flows, personas and high fidelity mockups in Sketch and Figma and tested them with real users.",
+   "category_relevance": {
+    "UI/UX Designer": 2,
+    "Frontend Developer": 1,
+    "Product Manager": 1
+   }
+  },
+  {
+   "id": "test_13",
+   "label": "Business Analyst",
+   "resume": "Collected requirements from departments, drew process maps and wrote functional specifications. Organised user acceptance testing and prepared reports for management.",
+   "category_relevance": {
+    "Business Analyst": 2,
+    "Data Analyst": 1,
+    "Product Manager": 1,
+    "Project Manager": 1
+   }
+  },
+  {
+   "id": "test_14",
+   "label": "Marketing",
+   "resume": "Planned a brand launch, worked with designers and influencers, bought Google Ads and Facebook ads and followed the budget and the leads.",
+   "category_relevance": {
+    "Marketing": 2,
+    "Sales": 1
+   }
+  },
+  {
+   "id": "test_15",
+   "label": "Sales",
+   "resume": "Retail and B2B account executive. Found new clients, prepared proposals, closed deals and kept long term customer relationships.",
+   "category_relevance": {
+    "Sales": 2,
+    "Marketing": 1
+   }
+  },
+  {
+   "id": "test_16",
+   "label": "Finance & Accounting",
+   "resume": "Assistant accountant with experience in general ledger, payroll, budgeting and variance analysis. Prepared invoices and month end closing in SAP.",
+   "category_relevance": {
+    "Finance & Accounting": 2,
+    "Business Analyst": 1
+   }
+  }
+ ]
+}

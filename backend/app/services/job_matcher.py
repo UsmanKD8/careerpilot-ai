@@ -52,6 +52,11 @@ def build_parts(frame, seed=settings.random_seed, include_title=True, cluster=Tr
     return parts
 
 
+SKILL_SMOOTHING = 10.0   # chosen with FEEDBACK_* on 16 tuning CVs, see scripts/tune_ranking.py
+FEEDBACK_JOBS = 10
+FEEDBACK_WEIGHT = 0.5
+
+
 # Holds all jobs with their ready-made matching data
 class JobIndex:
     # Prepare lookup tables for fast matching
@@ -61,6 +66,10 @@ class JobIndex:
         self.__dict__.update(parts)
         self.n_required = np.asarray(self.skill_matrix.sum(axis=1)).ravel()
         self.skill_col = {name: i for i, name in enumerate(self.skill_names)}
+        # Rare skills say more about a job than common ones (inverse document frequency)
+        demand = np.asarray(self.skill_matrix.sum(axis=0)).ravel()
+        self.skill_idf = np.log((1 + len(frame)) / (1 + demand))
+        self.required_idf = np.asarray(self.skill_matrix @ self.skill_idf).ravel()
         self.pos = {job_id: i for i, job_id in enumerate(frame.id)}
 
     # Find the row number of a job by its id
@@ -78,6 +87,32 @@ class JobIndex:
             if skill in self.skill_col:
                 vector[self.skill_col[skill]] = 1.0
         return vector
+
+    def skill_weight(self, skill):
+        """Weight of one skill; a skill that no posting lists counts as the rarest."""
+        i = self.skill_col.get(skill)
+        return float(np.log(1 + len(self.frame)) if i is None else self.skill_idf[i])
+
+    def weighted_coverage(self, matched, required):
+        """Share of the required skill weight that is matched. The smoothing constant stops a
+        posting with a few common skills from reaching a high score."""
+        if not required:
+            return np.nan
+        total = sum(map(self.skill_weight, required))
+        return sum(map(self.skill_weight, matched)) / (total + SKILL_SMOOTHING)
+
+    def text_query(self, text):
+        """Query vector after pseudo-relevance feedback (the average of the most similar jobs is
+        added to the CV), its score for every job, and the best score (used as the 100% mark)."""
+        vector = self.vectorizer.transform([text])
+        similarity = cosine_scores(vector, self.tfidf)
+        k = min(FEEDBACK_JOBS, max(1, len(self.frame) // 100))
+        dense = vector.toarray().ravel()
+        if similarity.max() > 0:
+            dense = dense + FEEDBACK_WEIGHT * np.asarray(self.tfidf[top_k(similarity, k)].mean(axis=0)).ravel()
+            dense = dense / np.linalg.norm(dense)
+        scores = np.clip(np.asarray(self.tfidf @ dense).ravel(), 0.0, 1.0)
+        return dense, scores, max(float(scores.max()), 1e-9)
 
     # Short job texts for semantic matching
     def semantic_texts(self):
@@ -130,6 +165,7 @@ def score_all(index, text, skills, method="hybrid", extra=()):
     similarity = cosine_scores(index.vectorizer.transform([full_text]), index.tfidf)
     coverage = skill_coverage(index.skill_matrix, index.n_required, index.candidate_vector(skills))
     used, note, sem = method, None, None
+    skill = text_score = None
     # Get scores based on meaning
     if method == "semantic":
         sem = semantic.scores(full_text, index.hash)
@@ -139,15 +175,21 @@ def score_all(index, text, skills, method="hybrid", extra=()):
     # Use text similarity only
     if used == "tfidf":
         final, weights = similarity, {"tfidf": 1.0}
-    # Combine 60% skill coverage and 40% text similarity
+    # Combine the weighted skill score and the relative text score
     elif used == "hybrid":
-        final = scoring.hybrid_score(coverage, similarity, settings.w_skill, settings.w_tfidf)
+        vector = index.candidate_vector(skills)
+        skill = np.asarray(index.skill_matrix @ (vector * index.skill_idf)).ravel() / (index.required_idf + SKILL_SMOOTHING)
+        skill = np.where(index.n_required > 0, skill, np.nan)
+        _, feedback, best = index.text_query(full_text)
+        text_score = feedback / best
+        final = scoring.hybrid_score(skill, text_score, settings.w_skill, settings.w_tfidf)
         weights = {"skill_coverage": settings.w_skill, "tfidf": settings.w_tfidf}
     else:
         final = scoring.semantic_hybrid_score(sem, similarity, coverage, settings.w_sem,
                                               settings.w_sem_tfidf, settings.w_sem_skill)
         weights = {"semantic": settings.w_sem, "tfidf": settings.w_sem_tfidf, "skill_coverage": settings.w_sem_skill}
     return {"similarity": similarity, "coverage": coverage, "semantic": sem, "final": final,
+            "skill": skill, "text": text_score,
             "method_used": used, "note": note, "weights": weights}
 
 
@@ -171,11 +213,11 @@ def job_result(index, i, skills, scores, full=True):
         formula = f"Final = TF-IDF cosine similarity = {_pct(final)}%."
     # Explain the score of a job without listed skills
     elif no_required:
-        formula = f"This posting lists no detectable skills, so the score uses text similarity only = {_pct(final)}%."
+        formula = f"This posting lists no detectable skills, so the score uses the text score only = {_pct(final)}%."
     # Explain the hybrid score
     elif scores["method_used"] == "hybrid":
-        formula = (f"Final = {weights['skill_coverage']:.2f} x {_pct(coverage)} + "
-                   f"{weights['tfidf']:.2f} x {_pct(sim)} = {_pct(final)}%.")
+        formula = (f"Final = {weights['skill_coverage']:.2f} x {_pct(scores['skill'][i])} (skill score) + "
+                   f"{weights['tfidf']:.2f} x {_pct(scores['text'][i])} (text score) = {_pct(final)}%.")
     else:
         formula = (f"Final = {weights['semantic']:.2f} x {_pct(scores['semantic'][i])} (semantic) + "
                    f"{weights['tfidf']:.2f} x {_pct(sim)} (TF-IDF) + "
@@ -191,6 +233,10 @@ def job_result(index, i, skills, scores, full=True):
               "similarity_pct": _pct(sim), "coverage_pct": _pct(coverage), "match_pct": _pct(final),
               "cluster": int(index.labels[i]), "no_required_skills": no_required,
               "method": scores["method_used"], "explanation": explanation}
+    # Add the two parts of the hybrid score
+    if scores["text"] is not None:
+        result["skill_pct"] = 0.0 if no_required else _pct(scores["skill"][i])
+        result["text_pct"] = _pct(scores["text"][i])
     # Add the semantic score if it is available
     if scores["semantic"] is not None:
         result["semantic_pct"] = _pct(scores["semantic"][i])
@@ -216,7 +262,8 @@ def shortlist(scores, allowed, pool):
     exactly the documented formula. For the semantic method the shortlist is the union of the
     TF-IDF and the embedding shortlists."""
     keep = np.zeros(len(allowed), dtype=bool)
-    for signal in (scores["similarity"], scores["semantic"]):
+    text = scores["similarity"] if scores.get("text") is None else scores["text"]
+    for signal in (text, scores["semantic"]):
         # Keep the jobs with the highest score in this signal
         if signal is not None:
             keep[top_k(np.where(allowed, signal, -1.0), pool)] = True
@@ -233,6 +280,7 @@ def score_custom(text, skills, roles, method="hybrid"):
         return []
     index, extractor, have = get_index(), get_extractor(), set(skills)
     resume = index.vectorizer.transform([text])
+    query, _, best = index.text_query(text)
     results = []
     for role in roles:
         required, matched = [], []
@@ -250,13 +298,16 @@ def score_custom(text, skills, roles, method="hybrid"):
         coverage = len(matched) / len(required) if required else np.nan
         # ponytail: custom jobs have no cached embedding, so "semantic" falls back to the hybrid formula here.
         used = "tfidf" if method == "tfidf" else "hybrid"
-        final = sim if used == "tfidf" else float(scoring.hybrid_score([coverage], [sim], settings.w_skill, settings.w_tfidf)[0])
+        skill = index.weighted_coverage(matched, required)
+        text_score = min(1.0, float((vector @ query)[0]) / best)
+        final = sim if used == "tfidf" else float(scoring.hybrid_score([skill], [text_score], settings.w_skill, settings.w_tfidf)[0])
         # ponytail: cluster = cluster of the most similar dataset job (no SVD/K-Means transform kept in the index).
         nearest = int((index.tfidf @ vector.T).toarray().ravel().argmax())
         results.append({"id": role.id, "title": role.title, "company": role.company or None,
                         "location": role.location or None, "description": role.description, **custom_metadata(role),
                         "required": required, "matched": matched, "missing": [s for s in required if s not in matched],
                         "similarity_pct": _pct(sim), "coverage_pct": _pct(0.0 if not required else coverage),
+                        "skill_pct": _pct(skill) if required else 0.0, "text_pct": _pct(text_score),
                         "match_pct": _pct(final), "cluster": int(index.labels[nearest]),
                         "no_required_skills": not required, "method": used, "custom": True,
                         "explanation": f"{'Saved public listing' if role.source and role.source != 'custom' else 'Your own job'}. Matched {len(matched)} of {len(required)} detected/listed skills. "
@@ -272,13 +323,16 @@ def recommend(text, method="hybrid", top_n=25, extra_skills=(), filters=None, sk
         raise AppError("Enter resume text first.", "EMPTY_TEXT")
     started = time.perf_counter()
     index = get_index()
+    # Skills edited by the user replace the CV text, otherwise the old text would still decide the ranking
+    if skills:
+        text = ". ".join(skills)
     skills = candidate_skills(text, extra_skills) if skills is None else candidate_skills("", [*skills, *extra_skills])
     scores = score_all(index, text, skills, method, extra_skills)
     eligible = _filter_mask(index, filters)
     allowed = eligible.copy()
     candidate_jobs = int(eligible.sum())
     strategy = "All jobs are ranked by the final match."
-    pool = settings.candidate_pool
+    pool = settings.candidate_pool if scores["method_used"] == "hybrid" else settings.semantic_pool
     # Shortlist the most similar jobs before the final ranking
     if scores["method_used"] != "tfidf" and 0 < pool < allowed.sum() and scores["similarity"].max() > 0:
         allowed = shortlist(scores, allowed, pool)
